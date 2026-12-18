@@ -55,6 +55,9 @@ class AddExpenseViewModel(
 
     val amount: StateFlow<String> = state.getStateFlow(KEY_AMOUNT, "")
     val shared: StateFlow<Boolean> = state.getStateFlow(KEY_SHARED, false)
+
+    /** Optional "what is this for", like a bank transfer (SDD expense-description). */
+    val description: StateFlow<String> = state.getStateFlow(KEY_DESCRIPTION, "")
     val payerId: StateFlow<Long> = state.getStateFlow(KEY_PAYER, NO_PAYER)
 
     /** "Quem Paga" is ignored for shared expenses, so the Spinner is disabled. Hot (Eagerly) by contract. */
@@ -81,6 +84,8 @@ class AddExpenseViewModel(
     fun onSharedChanged(value: Boolean) = changeForm(KEY_SHARED, shared.value, value)
 
     fun onPayerSelected(id: Long?) = changeForm(KEY_PAYER, payerId.value, id ?: NO_PAYER)
+
+    fun onDescriptionChanged(text: String) = changeForm(KEY_DESCRIPTION, description.value, text)
 
     /**
      * New content is a new submission: the idempotency key changes with it, so an old key (kept after a
@@ -110,9 +115,10 @@ class AddExpenseViewModel(
         viewModelScope.launch {
             try {
                 val payer = payerId.value.takeIf { it != NO_PAYER }
-                when (val outcome = addExpense(amount.value, shared.value, payer, requestId)) {
+                when (val outcome = addExpense(amount.value, shared.value, payer, requestId, description.value)) {
                     is Outcome.Success -> {
                         state[KEY_AMOUNT] = ""
+                        state[KEY_DESCRIPTION] = ""
                         state[KEY_REQUEST] = UUID.randomUUID().toString()
                         _expenses.value = listExpenseLines()
                         _events.emit(ExpenseEvent.Added)
@@ -150,6 +156,7 @@ class AddExpenseViewModel(
         const val KEY_AMOUNT = "amount"
         const val KEY_REQUEST = "requestId"
         const val KEY_SHARED = "shared"
+        const val KEY_DESCRIPTION = "description"
         const val KEY_PAYER = "payerId"
         const val NO_PAYER = -1L
     }

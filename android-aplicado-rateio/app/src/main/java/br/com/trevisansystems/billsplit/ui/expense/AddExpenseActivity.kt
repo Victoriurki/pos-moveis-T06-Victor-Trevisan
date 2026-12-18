@@ -14,6 +14,7 @@ import br.com.trevisansystems.billsplit.databinding.ActivityAddExpenseBinding
 import br.com.trevisansystems.billsplit.databinding.ItemExpenseLineBinding
 import br.com.trevisansystems.billsplit.domain.AppError
 import br.com.trevisansystems.billsplit.domain.Currency
+import br.com.trevisansystems.billsplit.domain.ExpenseDescription
 import br.com.trevisansystems.billsplit.domain.ExpenseLine
 import br.com.trevisansystems.billsplit.domain.Money
 import br.com.trevisansystems.billsplit.domain.Person
@@ -55,6 +56,8 @@ class AddExpenseActivity : MotionActivity() {
             override fun onNothingSelected(parent: AdapterView<*>?) = viewModel.onPayerSelected(null)
         }
         binding.etAmount.blockPaste()
+        binding.etDescription.blockPaste()
+        binding.etDescription.doAfterTextChanged { viewModel.onDescriptionChanged(it?.toString().orEmpty()) }
         binding.etAmount.doAfterTextChanged { editable ->
             val masked = viewModel.onAmountChanged(editable?.toString().orEmpty())
             if (editable?.toString() != masked) showAmount(masked)
@@ -68,6 +71,14 @@ class AddExpenseActivity : MotionActivity() {
         observeWhileStarted {
             launch {
                 viewModel.amount.collect { if (binding.etAmount.text.toString() != it) showAmount(it) }
+            }
+            launch {
+                viewModel.description.collect {
+                    if (binding.etDescription.text.toString() != it) {
+                        binding.etDescription.setText(it)
+                        binding.etDescription.setSelection(it.length)
+                    }
+                }
             }
             launch {
                 viewModel.shared.collect { if (binding.cbShared.isChecked != it) binding.cbShared.isChecked = it }
@@ -101,8 +112,19 @@ class AddExpenseActivity : MotionActivity() {
                         ExpenseEvent.Added -> binding.tvFeedback.showFeedback(getString(R.string.expense_done))
                         ExpenseEvent.Undone -> binding.tvFeedback.showFeedback(getString(R.string.expense_undone))
                         is ExpenseEvent.Error -> {
-                            binding.tvFeedback.showFeedback(getString(event.error.messageRes()))
-                            Motion.shake(if (event.error == AppError.PAYER_REQUIRED) binding.spPayer else binding.etAmount)
+                            val message = if (event.error == AppError.DESCRIPTION_TOO_LONG) {
+                                getString(event.error.messageRes(), ExpenseDescription.MAX_LENGTH)
+                            } else {
+                                getString(event.error.messageRes())
+                            }
+                            binding.tvFeedback.showFeedback(message)
+                            Motion.shake(
+                                when (event.error) {
+                                    AppError.PAYER_REQUIRED -> binding.spPayer
+                                    AppError.DESCRIPTION_TOO_LONG -> binding.etDescription
+                                    else -> binding.etAmount
+                                },
+                            )
                         }
                     }
                 }
@@ -127,7 +149,7 @@ class AddExpenseActivity : MotionActivity() {
                 getString(R.string.expense_line_shared, amount)
             } else {
                 getString(R.string.expense_line_paid, amount, line.payerName.orEmpty())
-            }
+            }.let { base -> line.description?.let { getString(R.string.expense_line_described, base, it) } ?: base }
             row.tvExpense.text = text
             row.strip.setBackgroundColor(ContextCompat.getColor(this, STRIPES[index % STRIPES.size]))
             row.btnUndo.contentDescription = getString(R.string.expense_undo_action, text)

@@ -6,3 +6,6 @@
 
 ## Campo de valor (SDD `expenses/sdd/IMPLEMENTED_amount-mask.md`)
 - Mascara de centavos `domain.AmountMask`: so digitos, sem zero a esquerda, ate 11 digitos, separadores da moeda atual ("450" -> "4,50" / "4.50"); reaplicada quando a moeda muda. `etAmount` usa `inputType="number"`.
+
+## Descricao opcional (SDD `expenses/sdd/IMPLEMENTED_expense-description.md`)
+- Campo "Descricao (opcional)" ate 140 unidades UTF-16 (limite do Pix), normalizada (espacos colapsados; em branco = NULL); aparece na lista, no log do historico e na foto/retomada; schema v5.

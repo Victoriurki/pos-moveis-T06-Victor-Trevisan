@@ -11,6 +11,7 @@ data class AuditEntry(
     val amountCents: Long?,
     val currency: Currency?,
     val shared: Boolean?,
+    val description: String? = null,
 )
 
 /**
@@ -20,7 +21,14 @@ data class AuditEntry(
 data class SplitSummary(val id: Long, val number: Int, val startedAt: String, val active: Boolean, val people: Int, val totals: Map<Currency, Long>)
 
 /** An expense of the active split as listed for undo. */
-data class ExpenseLine(val id: Long, val amountCents: Long, val currency: Currency, val shared: Boolean, val payerName: String?)
+data class ExpenseLine(
+    val id: Long,
+    val amountCents: Long,
+    val currency: Currency,
+    val shared: Boolean,
+    val payerName: String?,
+    val description: String? = null,
+)
 
 interface SplitHistoryRepository {
     suspend fun summaries(): List<SplitSummary>

@@ -82,6 +82,22 @@
                         android:textSize="@dimen/text_amount" />
                 </LinearLayout>
 
+                <TextView
+                    style="@style/BrutalLabel"
+                    android:layout_marginTop="20dp"
+                    android:labelFor="@id/etDescription"
+                    android:text="@string/expense_description_label" />
+
+                <EditText
+                    android:id="@+id/etDescription"
+                    style="@style/BrutalField"
+                    android:hint="@string/expense_description_hint"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapSentences"
+                    android:maxLength="@integer/expense_description_max"
+                    android:maxLines="1" />
+
                 <CheckBox
                     android:id="@+id/cbShared"
                     android:layout_width="match_parent"

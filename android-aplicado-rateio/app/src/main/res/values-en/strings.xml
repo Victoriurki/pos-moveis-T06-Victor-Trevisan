@@ -99,6 +99,11 @@
     <string name="history_collapsed">collapsed</string>
     <string name="history_toggle_open">show the actions</string>
     <string name="history_toggle_close">hide the actions</string>
+    <string name="expense_description_label">Description (optional):</string>
+    <string name="expense_description_hint">E.g.: Dinner, José\'s drink</string>
+    <string name="expense_line_described">%1$s — %2$s</string>
+    <string name="audit_described">%1$s — %2$s</string>
+    <string name="error_description_too_long">The description can have up to %1$d characters.</string>
     <plurals name="history_people">
         <item quantity="one">%d person</item>
         <item quantity="other">%d people</item>

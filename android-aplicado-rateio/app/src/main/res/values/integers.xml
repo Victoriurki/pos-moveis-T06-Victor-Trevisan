@@ -6,4 +6,6 @@
     <integer name="motion_list_stagger_ms">60</integer>
     <!-- A second tap inside this window is ignored (SDD input-safety). -->
     <integer name="click_guard_ms">600</integer>
+    <!-- Same limit as a Pix description; counted in UTF-16 units like the domain rule (SDD expense-description). -->
+    <integer name="expense_description_max">140</integer>
 </resources>

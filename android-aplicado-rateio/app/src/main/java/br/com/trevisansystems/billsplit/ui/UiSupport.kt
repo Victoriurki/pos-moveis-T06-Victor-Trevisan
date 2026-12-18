@@ -17,6 +17,7 @@ fun AppError.messageRes(): Int = when (this) {
     AppError.EMPTY_NAME -> R.string.error_empty_name
     AppError.PERSON_ALREADY_REGISTERED -> R.string.error_person_already_registered
     AppError.INVALID_AMOUNT -> R.string.error_invalid_amount
+    AppError.DESCRIPTION_TOO_LONG -> R.string.error_description_too_long
     AppError.PAYER_REQUIRED -> R.string.error_payer_required
     AppError.RATE_UNAVAILABLE -> R.string.error_rate_unavailable
     AppError.STORAGE_FAILURE -> R.string.error_storage_failure

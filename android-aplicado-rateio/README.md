@@ -26,6 +26,7 @@ Os nomes de tabela do enunciado foram traduzidos para inglês, como todo identif
 - **Campo de valor com máscara de centavos**: aceita só dígitos, usa os separadores da moeda e não aceita zero à esquerda.
 - **Nomes iguais ignorando acento, cedilha, caixa e espaços**: "José Pereira" e "jose  pereira" são a mesma pessoa, tanto no cadastro quanto na busca.
 - **Lista de pessoas cadastradas** com exclusão confirmada. As despesas que só a pessoa excluída pagou passam a ser compartilhadas, e **o total da mesa não muda**.
+- **Descrição opcional da despesa**, como numa transferência bancária: até 140 caracteres (limite do Pix), espaços normalizados; aparece na lista de despesas ("R$ 45,00 · compartilhada — Jantar") e no log do histórico, e é mantida ao arquivar e retomar.
 - **Desfazer despesa**: Lançar Despesas lista as despesas do rateio atual, cada uma com desfazer (com confirmação). A despesa desfeita sai do cálculo e fica registrada no histórico.
 - **Fazer novo rateio** (Ratear Conta): uma confirmação explica o que acontece; o rateio atual vai para o histórico com todas as ações e o app volta ao menu com um rateio vazio. As sugestões de nome continuam.
 - **Histórico de rateios** (menu): rateios do mais novo ao mais antigo, com o atual marcado, data de início, pessoas e total por moeda. Tocar mostra o log de ações (pessoa entrou ou saiu, despesa lançada ou desfeita, rateio iniciado, arquivado ou retomado), e "Retomar este rateio" reabre o rateio. Um rateio sem pessoas e sem despesas nunca entra no histórico.
@@ -80,7 +81,7 @@ br.com.trevisansystems.billsplit
 
 - **`allPeople`**: `_id`, `name`, `nameKey`. Histórico de nomes; alimenta as sugestões e a lista de cadastradas.
 - **`peopleToSplit`**: `_id`, `name`, `nameKey`. Quem participa do rateio.
-- **`expenses`**: `_id`, `amountCents`, `currency`, `shared`, `payerId`, `requestId`. Uma constraint `CHECK` garante que despesa compartilhada não tem pagador e despesa individual tem. `requestId` é a chave de idempotência, com índice `UNIQUE`.
+- **`expenses`**: `_id`, `amountCents`, `currency`, `shared`, `payerId`, `requestId`, `description`. Uma constraint `CHECK` garante que despesa compartilhada não tem pagador e despesa individual tem. `requestId` é a chave de idempotência, com índice `UNIQUE`.
 - **`splits`**: os rateios, com um único ativo (índice único parcial). **`splitPeople`** e **`splitExpenses`** guardam a foto de cada rateio arquivado, com o pagador identificado por `nameKey`. **`auditLog`** registra cada ação na mesma transação dela.
 
 `allPeople`, `peopleToSplit` e `expenses` continuam sendo o rateio **atual**, como no enunciado.
@@ -89,6 +90,7 @@ Versões do schema:
 - **v2**: acrescentou `nameKey` (nome sem acento, em minúsculas) com índice `UNIQUE`; a migração funde duplicatas e reaponta as despesas.
 - **v3**: criou o histórico.
 - **v4**: criou a chave de idempotência.
+- **v5**: acrescentou a descrição da despesa (também na foto e no log).
 
 Um banco novo é criado pelo mesmo caminho das migrações, então os dois têm schema idêntico, e há teste que compara os dois.
 
@@ -103,7 +105,7 @@ Um banco novo é criado pelo mesmo caminho das migrações, então os dois têm 
 ```bash
 cd android-aplicado-rateio
 ./gradlew testDebugUnitTest lintDebug
-# resultado esperado: 141/141 testes verdes e lint sem erros
+# resultado esperado: 149/149 testes verdes e lint sem erros
 ```
 
 Os testes cobrem domínio (centavos, rateio, conversão, máscara, nomes), banco (migrações, unicidade, exclusão com rollback, histórico, arquivar e retomar, auditoria atômica, idempotência), ViewModels (estado, eventos, rotação, ordem de respostas assíncronas) e telas via Robolectric (navegação, troca de idioma no lugar, teclado, lista e exclusão, histórico, toque duplo e colar). Proteções críticas foram validadas também por sabotagem: removida a transação ou a chave, os testes correspondentes falham.

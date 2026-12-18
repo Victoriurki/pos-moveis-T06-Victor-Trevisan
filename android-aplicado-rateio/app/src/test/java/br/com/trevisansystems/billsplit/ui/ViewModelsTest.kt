@@ -434,9 +434,11 @@ class ViewModelsTest {
     private class KeyRecorder(private val real: ExpenseRepository) : ExpenseRepository by real {
         val keys = mutableListOf<String?>()
         var fail = false
-        override suspend fun add(amountCents: Long, currency: Currency, shared: Boolean, payerId: Long?, requestId: String?): Outcome<Expense> {
+        val descriptions = mutableListOf<String?>()
+        override suspend fun add(amountCents: Long, currency: Currency, shared: Boolean, payerId: Long?, requestId: String?, description: String?): Outcome<Expense> {
             keys += requestId
-            return if (fail) Outcome.Failure(AppError.STORAGE_FAILURE) else real.add(amountCents, currency, shared, payerId, requestId)
+            descriptions += description
+            return if (fail) Outcome.Failure(AppError.STORAGE_FAILURE) else real.add(amountCents, currency, shared, payerId, requestId, description)
         }
     }
 
@@ -486,5 +488,49 @@ class ViewModelsTest {
         advanceUntilIdle()
 
         assertEquals(listOf(1000L, 2000L), ListExpenseLines(expenses, dispatcher)().map { it.amountCents })
+    }
+
+    @Test
+    fun `DS-05 the description survives recreation, renews the key, reaches the store and clears after success`() = runTest(dispatcher) {
+        val recorder = KeyRecorder(expenses)
+        val state = SavedStateHandle()
+        fun vm() = AddExpenseViewModel(
+            state, AddExpense(recorder, settings, dispatcher), ListParticipants(people, dispatcher), GetCurrency(settings),
+            ListExpenseLines(expenses, dispatcher), UndoExpense(expenses, dispatcher),
+        )
+        val first = vm()
+        first.onAmountChanged("4500")
+        first.onSharedChanged(true)
+        first.onDescriptionChanged("Jantar")
+        val again = vm()
+        assertEquals("Jantar", again.description.value)
+
+        val before = again.requestId
+        again.onDescriptionChanged("Jantar do dia")
+        assertTrue("new description, new key", again.requestId != before)
+        again.add()
+        advanceUntilIdle()
+
+        assertEquals(listOf<String?>("Jantar do dia"), recorder.descriptions)
+        assertEquals("", again.description.value)
+    }
+
+    @Test
+    fun `DS-09 changing only the description after a lost success never reuses the old key`() = runTest(dispatcher) {
+        val state = SavedStateHandle()
+        val vm = expenseVm(state)
+        vm.onAmountChanged("1000")
+        vm.onSharedChanged(true)
+        vm.onDescriptionChanged("Jantar")
+        val stored = vm.requestId
+        AddExpense(expenses, settings, dispatcher)("10,00", true, null, stored, "Jantar")
+
+        val back = expenseVm(state)
+        back.onDescriptionChanged("Bebida")
+        assertTrue(back.requestId != stored)
+        back.add()
+        advanceUntilIdle()
+
+        assertEquals(listOf("Jantar", "Bebida"), ListExpenseLines(expenses, dispatcher)().map { it.description })
     }
 }

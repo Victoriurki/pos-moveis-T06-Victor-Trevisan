@@ -7,4 +7,4 @@ Entregas das disciplinas. Cada pasta é um projeto Android (Kotlin, Views/XML) i
 | Pasta | Disciplina | Projeto |
 |---|---|---|
 | [`android-basico-truco/`](android-basico-truco/) | Android Básico | Marcador de Truco: três telas, placar em memória e testes JUnit4 + Espresso |
-| [`android-aplicado-rateio/`](android-aplicado-rateio/) | Android Aplicado — Ciclo de Vida, SQLite e Listas | Rateio de Contas: SQLite, MVVM, histórico de rateios com auditoria, idioma pt/en, moeda BRL/USD com cotação do dia e 141 testes |
+| [`android-aplicado-rateio/`](android-aplicado-rateio/) | Android Aplicado — Ciclo de Vida, SQLite e Listas | Rateio de Contas: SQLite, MVVM, histórico de rateios com auditoria, descrição de despesa, idioma pt/en, moeda BRL/USD com cotação do dia e 149 testes |

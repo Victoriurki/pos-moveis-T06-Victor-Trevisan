@@ -136,7 +136,8 @@ class HistoryActivity : MotionActivity() {
             AuditAction.EXPENSE_UNDONE ->
                 if (entry.shared == true) getString(R.string.audit_undone_shared, amount) else getString(R.string.audit_undone_paid, amount, name)
         }
-        return getString(R.string.audit_line, time(entry.at), text)
+        val described = entry.description?.let { getString(R.string.audit_described, text, it) } ?: text
+        return getString(R.string.audit_line, time(entry.at), described)
     }
 
     private fun time(raw: String) =

@@ -227,7 +227,7 @@ class SplitHistoryTest {
 
         val helper = BillSplitDbHelper(context, "v2-to-v3.db")
         val db = helper.writableDatabase
-        assertEquals(4, db.version) // SDD input-safety: latest schema
+        assertEquals(5, db.version) // SDD expense-description: latest schema
         assertEquals(1, db.rawQuery("SELECT COUNT(*) FROM splits WHERE active = 1", null).use { it.moveToFirst(); it.getInt(0) })
         assertEquals(listOf("Maria", "Jose"), db.names("peopleToSplit"))
         assertEquals(2, db.count("expenses"))

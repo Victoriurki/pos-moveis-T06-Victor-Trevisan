@@ -61,10 +61,10 @@ class PersonRepositoryImpl(private val dao: PersonDao) : PersonRepository {
 
 class ExpenseRepositoryImpl(private val dao: ExpenseDao) : ExpenseRepository {
 
-    override suspend fun add(amountCents: Long, currency: Currency, shared: Boolean, payerId: Long?, requestId: String?): Outcome<Expense> = try {
-        val id = dao.insert(amountCents, currency, shared, payerId, requestId)
+    override suspend fun add(amountCents: Long, currency: Currency, shared: Boolean, payerId: Long?, requestId: String?, description: String?): Outcome<Expense> = try {
+        val id = dao.insert(amountCents, currency, shared, payerId, requestId, description)
         // A replayed key answers with what was stored, never with the data of the replay.
-        Outcome.Success(dao.find(id) ?: Expense(id, amountCents, currency, shared, payerId))
+        Outcome.Success(dao.find(id) ?: Expense(id, amountCents, currency, shared, payerId, description))
     } catch (e: SQLiteConstraintException) {
         // Two writers with the same key at once: the UNIQUE index stopped the second, so read the first.
         requestId?.let { key -> dao.findByRequest(key) }?.let { Outcome.Success(it) } ?: Outcome.Failure(AppError.STORAGE_FAILURE)

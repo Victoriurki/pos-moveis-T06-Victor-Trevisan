@@ -31,11 +31,12 @@ private fun SQLiteDatabase.audit(
     currency: Currency? = null,
     shared: Boolean? = null,
     splitId: Long? = null,
+    description: String? = null,
 ) {
     execSQL(
-        "INSERT INTO $TABLE_AUDIT (splitId, at, action, personName, amountCents, currency, shared) " +
-            "VALUES (COALESCE(?, (SELECT _id FROM $TABLE_SPLITS WHERE active = 1)), $NOW, ?, ?, ?, ?, ?)",
-        arrayOf(splitId, action.name, personName, amountCents, currency?.name, shared?.let { if (it) 1 else 0 }),
+        "INSERT INTO $TABLE_AUDIT (splitId, at, action, personName, amountCents, currency, shared, description) " +
+            "VALUES (COALESCE(?, (SELECT _id FROM $TABLE_SPLITS WHERE active = 1)), $NOW, ?, ?, ?, ?, ?, ?)",
+        arrayOf(splitId, action.name, personName, amountCents, currency?.name, shared?.let { if (it) 1 else 0 }, description),
     )
 }
 
@@ -126,20 +127,28 @@ class ExpenseDao(private val helper: BillSplitDbHelper) {
      * Stores the expense and its audit line in one transaction. With a [requestId] already stored, returns
      * that expense's id and writes nothing: the same submission never counts twice (SDD input-safety).
      */
-    fun insert(amountCents: Long, currency: Currency, shared: Boolean, payerId: Long?, requestId: String? = null): Long {
+    fun insert(
+        amountCents: Long,
+        currency: Currency,
+        shared: Boolean,
+        payerId: Long?,
+        requestId: String? = null,
+        description: String? = null,
+    ): Long {
         val values = ContentValues().apply {
             put("amountCents", amountCents)
             put("currency", currency.name)
             put("shared", if (shared) 1 else 0)
             if (payerId == null) putNull("payerId") else put("payerId", payerId)
             if (requestId == null) putNull("requestId") else put("requestId", requestId)
+            if (description == null) putNull("description") else put("description", description)
         }
         return helper.writableDatabase.inTransaction {
             val existing = requestId?.let { key ->
                 rawQuery("SELECT _id FROM $TABLE_EXPENSES WHERE requestId = ?", arrayOf(key)).use { c -> if (c.moveToFirst()) c.getLong(0) else null }
             }
             existing ?: insertOrThrow(TABLE_EXPENSES, null, values).also {
-                audit(AuditAction.EXPENSE_ADDED, payerName(payerId), amountCents, currency, shared)
+                audit(AuditAction.EXPENSE_ADDED, payerName(payerId), amountCents, currency, shared, description = description)
             }
         }
     }
@@ -154,13 +163,13 @@ class ExpenseDao(private val helper: BillSplitDbHelper) {
     /** Expenses of the active split with the payer's name, in the order they were added. */
     fun lines(): List<ExpenseLine> =
         helper.readableDatabase.rawQuery(
-            "SELECT e._id, e.amountCents, e.currency, e.shared, p.name FROM $TABLE_EXPENSES e " +
+            "SELECT e._id, e.amountCents, e.currency, e.shared, p.name, e.description FROM $TABLE_EXPENSES e " +
                 "LEFT JOIN $TABLE_PEOPLE_TO_SPLIT p ON p._id = e.payerId ORDER BY e._id",
             null,
         ).use { c ->
             buildList {
                 while (c.moveToNext()) {
-                    add(ExpenseLine(c.getLong(0), c.getLong(1), Currency.valueOf(c.getString(2)), c.getInt(3) == 1, c.getStringOrNull(4)))
+                    add(ExpenseLine(c.getLong(0), c.getLong(1), Currency.valueOf(c.getString(2)), c.getInt(3) == 1, c.getStringOrNull(4), c.getStringOrNull(5)))
                 }
             }
         }
@@ -169,13 +178,13 @@ class ExpenseDao(private val helper: BillSplitDbHelper) {
     fun undo(id: Long) {
         helper.writableDatabase.inTransaction {
             val line = rawQuery(
-                "SELECT e._id, e.amountCents, e.currency, e.shared, p.name FROM $TABLE_EXPENSES e " +
+                "SELECT e._id, e.amountCents, e.currency, e.shared, p.name, e.description FROM $TABLE_EXPENSES e " +
                     "LEFT JOIN $TABLE_PEOPLE_TO_SPLIT p ON p._id = e.payerId WHERE e._id = ?",
                 arrayOf(id.toString()),
             ).use { c ->
-                if (c.moveToFirst()) ExpenseLine(c.getLong(0), c.getLong(1), Currency.valueOf(c.getString(2)), c.getInt(3) == 1, c.getStringOrNull(4)) else null
+                if (c.moveToFirst()) ExpenseLine(c.getLong(0), c.getLong(1), Currency.valueOf(c.getString(2)), c.getInt(3) == 1, c.getStringOrNull(4), c.getStringOrNull(5)) else null
             } ?: return@inTransaction
-            audit(AuditAction.EXPENSE_UNDONE, line.payerName, line.amountCents, line.currency, line.shared)
+            audit(AuditAction.EXPENSE_UNDONE, line.payerName, line.amountCents, line.currency, line.shared, description = line.description)
             delete(TABLE_EXPENSES, "_id = ?", arrayOf(id.toString()))
         }
     }
@@ -188,7 +197,7 @@ class ExpenseDao(private val helper: BillSplitDbHelper) {
 
     fun all(): List<Expense> =
         helper.readableDatabase.rawQuery(
-            "SELECT _id, amountCents, currency, shared, payerId FROM $TABLE_EXPENSES ORDER BY _id", null,
+            "SELECT _id, amountCents, currency, shared, payerId, description FROM $TABLE_EXPENSES ORDER BY _id", null,
         ).use { c ->
             buildList {
                 while (c.moveToNext()) {
@@ -199,6 +208,7 @@ class ExpenseDao(private val helper: BillSplitDbHelper) {
                             currency = Currency.valueOf(c.getString(2)),
                             shared = c.getInt(3) == 1,
                             payerId = if (c.isNull(4)) null else c.getLong(4),
+                            description = c.getStringOrNull(5),
                         ),
                     )
                 }
@@ -240,7 +250,7 @@ class SplitDao(private val helper: BillSplitDbHelper) {
 
     fun audit(splitId: Long): List<AuditEntry> =
         helper.readableDatabase.rawQuery(
-            "SELECT at, action, personName, amountCents, currency, shared FROM $TABLE_AUDIT WHERE splitId = ? ORDER BY _id",
+            "SELECT at, action, personName, amountCents, currency, shared, description FROM $TABLE_AUDIT WHERE splitId = ? ORDER BY _id",
             arrayOf(splitId.toString()),
         ).use { c ->
             buildList {
@@ -253,6 +263,7 @@ class SplitDao(private val helper: BillSplitDbHelper) {
                             amountCents = if (c.isNull(3)) null else c.getLong(3),
                             currency = c.getStringOrNull(4)?.let { Currency.valueOf(it) },
                             shared = if (c.isNull(5)) null else c.getInt(5) == 1,
+                            description = c.getStringOrNull(6),
                         ),
                     )
                 }
@@ -286,8 +297,8 @@ class SplitDao(private val helper: BillSplitDbHelper) {
                 arrayOf(id),
             )
             execSQL(
-                "INSERT INTO $TABLE_EXPENSES (amountCents, currency, shared, payerId) " +
-                    "SELECT s.amountCents, s.currency, s.shared, p._id FROM $TABLE_SPLIT_EXPENSES s " +
+                "INSERT INTO $TABLE_EXPENSES (amountCents, currency, shared, payerId, description) " +
+                    "SELECT s.amountCents, s.currency, s.shared, p._id, s.description FROM $TABLE_SPLIT_EXPENSES s " +
                     "LEFT JOIN $TABLE_PEOPLE_TO_SPLIT p ON p.nameKey = s.payerKey WHERE s.splitId = ? ORDER BY s._id",
                 arrayOf(id),
             )
@@ -322,8 +333,8 @@ class SplitDao(private val helper: BillSplitDbHelper) {
             arrayOf(active),
         )
         execSQL(
-            "INSERT INTO $TABLE_SPLIT_EXPENSES (splitId, amountCents, currency, shared, payerKey) " +
-                "SELECT ?, e.amountCents, e.currency, e.shared, p.nameKey FROM $TABLE_EXPENSES e " +
+            "INSERT INTO $TABLE_SPLIT_EXPENSES (splitId, amountCents, currency, shared, payerKey, description) " +
+                "SELECT ?, e.amountCents, e.currency, e.shared, p.nameKey, e.description FROM $TABLE_EXPENSES e " +
                 "LEFT JOIN $TABLE_PEOPLE_TO_SPLIT p ON p._id = e.payerId ORDER BY e._id",
             arrayOf(active),
         )

@@ -12,7 +12,7 @@ Base normativa: [constitution.md](constitution.md) v3. Design: [shared/design.md
 
 ## Estado do sistema (fato observavel)
 Implementado (SDD `bill-split-v1` v4): 5 telas, SQLite, cotacao USD-BRL e animacoes.
-141 testes verdes, lint sem erros, fluxo do enunciado verificado em emulador. Documentacao
+149 testes verdes, lint sem erros, fluxo do enunciado verificado em emulador. Documentacao
 funcional em [documentation/visao-geral.md](documentation/visao-geral.md).
 
 ## Nivel da proposta

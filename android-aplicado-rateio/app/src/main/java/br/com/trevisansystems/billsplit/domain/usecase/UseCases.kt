@@ -3,6 +3,7 @@ package br.com.trevisansystems.billsplit.domain.usecase
 import br.com.trevisansystems.billsplit.domain.AppError
 import br.com.trevisansystems.billsplit.domain.SplitSummary
 import br.com.trevisansystems.billsplit.domain.SplitHistoryRepository
+import br.com.trevisansystems.billsplit.domain.ExpenseDescription
 import br.com.trevisansystems.billsplit.domain.ExpenseLine
 import br.com.trevisansystems.billsplit.domain.AuditEntry
 import br.com.trevisansystems.billsplit.domain.Currency
@@ -81,15 +82,23 @@ class AddExpense(
     private val settings: SettingsRepository,
     private val dispatcher: CoroutineDispatcher,
 ) {
-    /** Validates before touching storage: amount in the current currency, then the payer rule. */
-    suspend operator fun invoke(amountText: String, shared: Boolean, payerId: Long?, requestId: String? = null): Outcome<Expense> =
+    /** Validates before touching storage, in this order: amount (current currency), description, payer. */
+    suspend operator fun invoke(
+        amountText: String,
+        shared: Boolean,
+        payerId: Long?,
+        requestId: String? = null,
+        description: String? = null,
+    ): Outcome<Expense> =
         withContext(dispatcher) {
             val currency = settings.currency()
             val cents = Money.parse(amountText, currency)
+            val text = ExpenseDescription.normalize(description)
             when {
                 cents == null -> Outcome.Failure(AppError.INVALID_AMOUNT)
+                text != null && text.length > ExpenseDescription.MAX_LENGTH -> Outcome.Failure(AppError.DESCRIPTION_TOO_LONG)
                 !shared && payerId == null -> Outcome.Failure(AppError.PAYER_REQUIRED)
-                else -> repo.add(cents, currency, shared, if (shared) null else payerId, requestId)
+                else -> repo.add(cents, currency, shared, if (shared) null else payerId, requestId, text)
             }
         }
 }

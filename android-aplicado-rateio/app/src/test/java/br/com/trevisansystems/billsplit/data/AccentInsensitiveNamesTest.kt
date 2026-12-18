@@ -122,7 +122,7 @@ class AccentInsensitiveNamesTest {
 
         val helper = BillSplitDbHelper(context, "migration-test.db")
         val db = helper.writableDatabase
-        assertEquals(4, db.version) // SDD input-safety: v1 now upgrades straight to the latest schema
+        assertEquals(5, db.version) // SDD expense-description: v1 now upgrades straight to the latest schema
 
         val people = db.rawQuery("SELECT _id, name, nameKey FROM peopleToSplit ORDER BY _id", null).use { c ->
             buildList { while (c.moveToNext()) add(Triple(c.getLong(0), c.getString(1), c.getString(2))) }

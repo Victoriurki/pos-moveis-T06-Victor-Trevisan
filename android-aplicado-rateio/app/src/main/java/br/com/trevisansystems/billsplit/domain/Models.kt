@@ -10,6 +10,7 @@ data class Expense(
     val currency: Currency,
     val shared: Boolean,
     val payerId: Long?,
+    val description: String? = null,
 )
 
 data class Share(val person: Person, val amountCents: Long)
@@ -28,6 +29,7 @@ enum class AppError {
     EMPTY_NAME,
     PERSON_ALREADY_REGISTERED,
     INVALID_AMOUNT,
+    DESCRIPTION_TOO_LONG,
     PAYER_REQUIRED,
     RATE_UNAVAILABLE,
     STORAGE_FAILURE,

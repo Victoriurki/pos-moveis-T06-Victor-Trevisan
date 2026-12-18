@@ -19,12 +19,14 @@ class BillSplitDbHelper(context: Context, dbName: String? = DB_NAME) :
         upgradeToVersion2(db)
         upgradeToVersion3(db)
         upgradeToVersion4(db)
+        upgradeToVersion5(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) upgradeToVersion2(db)
         if (oldVersion < 3) upgradeToVersion3(db)
         if (oldVersion < 4) upgradeToVersion4(db)
+        if (oldVersion < 5) upgradeToVersion5(db)
     }
 
     private fun createVersion1(db: SQLiteDatabase) {
@@ -158,9 +160,16 @@ class BillSplitDbHelper(context: Context, dbName: String? = DB_NAME) :
         db.execSQL("CREATE UNIQUE INDEX idx_expenses_requestId ON $TABLE_EXPENSES(requestId)")
     }
 
+    /** v5 (SDD expense-description): optional description of an expense, kept in snapshots and in the log. */
+    private fun upgradeToVersion5(db: SQLiteDatabase) {
+        for (table in listOf(TABLE_EXPENSES, TABLE_SPLIT_EXPENSES, TABLE_AUDIT)) {
+            db.execSQL("ALTER TABLE $table ADD COLUMN description TEXT")
+        }
+    }
+
     companion object {
         const val DB_NAME = "billsplit.db"
-        const val DB_VERSION = 4
+        const val DB_VERSION = 5
         const val TABLE_ALL_PEOPLE = "allPeople"
         const val TABLE_PEOPLE_TO_SPLIT = "peopleToSplit"
         const val TABLE_EXPENSES = "expenses"

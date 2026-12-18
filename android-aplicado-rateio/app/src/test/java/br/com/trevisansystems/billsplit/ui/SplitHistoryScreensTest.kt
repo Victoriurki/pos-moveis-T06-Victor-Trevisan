@@ -198,4 +198,43 @@ class SplitHistoryScreensTest {
         log.getChildAt(0).performClick(); idle()
         assertEquals(View.VISIBLE, screen.rowOf(1).findViewById<View>(R.id.llAudit).visibility)
     }
+
+    @Test
+    fun `DS-06 the expense screen takes an optional description and shows it in the list`() {
+        val screen = Robolectric.buildActivity(AddExpenseActivity::class.java).setup().get()
+        idle()
+        val field = screen.findViewById<EditText>(R.id.etDescription)
+        assertEquals(screen.getString(R.string.expense_description_hint), field.hint.toString())
+        assertEquals(140, (field.filters.single { it is android.text.InputFilter.LengthFilter } as android.text.InputFilter.LengthFilter).max)
+
+        screen.findViewById<EditText>(R.id.etAmount).setText("4500")
+        field.setText("Jantar")
+        screen.findViewById<android.widget.CheckBox>(R.id.cbShared).isChecked = true
+        idle()
+        screen.findViewById<View>(R.id.btnAdd).performClick(); idle()
+
+        val line = screen.findViewById<LinearLayout>(R.id.llExpenses).getChildAt(0).findViewById<TextView>(R.id.tvExpense).text.toString()
+        assertEquals(screen.getString(R.string.expense_line_described, screen.getString(R.string.expense_line_shared, Money.format(4500, Currency.BRL)), "Jantar"), line)
+
+        val clipboard = app.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("d", "colado"))
+        field.requestFocus()
+        field.onTextContextMenuItem(android.R.id.paste); idle()
+        assertEquals("", field.text.toString())
+    }
+
+    @Test
+    fun `DS-07 the history log shows the description`() {
+        runBlocking {
+            app.container.registerPerson()("Maria")
+            app.container.addExpense()("45,00", true, null, description = "Jantar")
+            app.container.startNewSplit()()
+            app.container.registerPerson()("Ana")
+        }
+        val screen = Robolectric.buildActivity(HistoryActivity::class.java).setup().get()
+        idle()
+        screen.rowOf(1).findViewById<View>(R.id.splitHeader).performClick(); idle()
+
+        assertTrue(screen.rowOf(1).auditTexts().any { it.endsWith(" — Jantar") })
+    }
 }
