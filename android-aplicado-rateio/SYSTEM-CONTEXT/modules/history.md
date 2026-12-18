@@ -1,4 +1,5 @@
 # Modulo history
+> atualizado: 2026-12-18 · documentação detalhada: [../documentation/history.md](../documentation/history.md)
 
 - SDD: `history/sdd/IMPLEMENTED_split-history.md` (L3).
 - `peopleToSplit` e `expenses` sao o rateio ATIVO; `splits` numera os rateios (um ativo, indice unico parcial); `splitPeople`/`splitExpenses` guardam a foto dos arquivados (pagador por `nameKey`); `auditLog` registra cada acao na mesma transacao dela.

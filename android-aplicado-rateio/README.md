@@ -115,7 +115,9 @@ Os testes cobrem domínio (centavos, rateio, conversão, máscara, nomes), banco
 
 O projeto foi conduzido com o framework SEA: constituição do projeto, contexto do sistema, SDD por mudança, testes escritos antes do código (fase red), QA, segurança e revisão sênior. Tudo está em [`SYSTEM-CONTEXT/`](SYSTEM-CONTEXT/):
 
+- `PROJECT.md`: estado do sistema e índice dos 12 SDDs implementados;
 - `constitution.md`: invariantes, stack aprovada e decisões arquiteturais;
+- `documentation/<módulo>.md`: documentação técnica de cada módulo (menu, people, expenses, split, history, settings, exchange-rate, motion, persistence), com diagramas Mermaid, invariantes, riscos e aderência ao código;
 - `modules/*/sdd/IMPLEMENTED_*.md`: um SDD por entrega, com critérios de aceite rastreados nos testes;
 - `cards/`: pontos levantados nas revisões e deixados para depois;
 - `shared/design.md`: paleta e regras visuais.

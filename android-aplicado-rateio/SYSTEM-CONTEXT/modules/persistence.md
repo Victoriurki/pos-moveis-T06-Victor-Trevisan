@@ -1,4 +1,5 @@
 # Modulo persistence (data)
+atualizado: 2026-12-18 · documentação: [../documentation/persistence.md](../documentation/persistence.md)
 > Metadados: usuario `victo` · branch `feat/rateio-de-contas` · atualizado em 2026-12-17 · SDDs: `app/sdd/IMPLEMENTED_bill-split-v1.md`, `people/sdd/IMPLEMENTED_accent-insensitive-names.md` · tokens: ~600
 
 `BillSplitDbHelper` (`billsplit.db` **v2**, foreign keys ON), `PersonDao`, `ExpenseDao`, repositorios `*RepositoryImpl` devolvendo `Outcome<T>`.

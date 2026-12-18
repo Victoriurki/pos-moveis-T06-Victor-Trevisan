@@ -1,4 +1,5 @@
 # Modulo split (Q4)
+> atualizado: 2026-12-18 · documentação detalhada: [../documentation/split.md](../documentation/split.md)
 > Metadados: usuario `victo` · branch `feat/rateio-de-contas` · atualizado em 2026-12-17 11:25 -0300 · base: constitution v3 · SDD `modules/app/sdd/bill-split-v1.md` v3 · tokens: ~5200
 - `ui.split.SplitActivity` + `SplitViewModel` (Loading/Empty/Error/Ready) + RecyclerView "Nome - valor"
 - `CalculateSplit`: converte cada despesa para a moeda de exibicao (`CurrencyConverter`) e chama `SplitCalculator` (resto de centavos aos primeiros; soma exata)
