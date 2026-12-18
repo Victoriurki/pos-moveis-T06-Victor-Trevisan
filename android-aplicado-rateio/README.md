@@ -38,6 +38,7 @@ Os nomes de tabela do enunciado foram traduzidos para inglês, como todo identif
   - Limite conhecido: a sugestão da área de transferência mostrada pelo teclado chega como digitação e não é bloqueada; no valor, a máscara descarta o que não for dígito.
 - **Visual cubista/brutalista**: paleta própria, bordas de 4dp, sem cantos arredondados e com transições que respeitam a direção (ida ou volta).
 - Tocar fora do campo fecha o teclado.
+- **Pronto para Xiaomi e fonte grande**: o app fica só em retrato, não é escurecido pelo modo escuro forçado do MIUI/HyperOS e nenhum texto é cortado com a fonte do sistema em 150% (validado em emulador com perfil de Redmi).
 
 ## 3. Ambiente
 
@@ -106,7 +107,7 @@ Um banco novo é criado pelo mesmo caminho das migrações, então os dois têm 
 ```bash
 cd android-aplicado-rateio
 ./gradlew testDebugUnitTest lintDebug
-# resultado esperado: 160/160 testes verdes e lint sem erros
+# resultado esperado: 163/163 testes verdes e lint sem erros
 ```
 
 Os testes cobrem domínio (centavos, rateio, conversão, máscara, nomes), banco (migrações, unicidade, exclusão com rollback, histórico, arquivar e retomar, auditoria atômica, idempotência), ViewModels (estado, eventos, rotação, ordem de respostas assíncronas) e telas via Robolectric (navegação, troca de idioma no lugar, teclado, lista e exclusão, histórico, toque duplo e colar). Proteções críticas foram validadas também por sabotagem: removida a transação ou a chave, os testes correspondentes falham.

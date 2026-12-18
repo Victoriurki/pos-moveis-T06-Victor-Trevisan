@@ -65,3 +65,5 @@ Exemplo de aceite do enunciado: 3 pessoas; jantar 45,00 (compartilhado); bebida 
 - SDD expense-description — 2026-12-18 (IMPLEMENTED, L2)
 - SDD share-breakdown — 2026-12-18 (IMPLEMENTED, L2)
 - SDD english-resource-names — 2026-12-18 (IMPLEMENTED, L1)
+- SDD portrait-only — 2026-12-18 (IMPLEMENTED, L1)
+- SDD xiaomi-display — 2026-12-18 (IMPLEMENTED, L1)

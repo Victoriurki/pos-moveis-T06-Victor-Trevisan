@@ -18,6 +18,7 @@
         <activity
             android:name=".ui.menu.MainActivity"
             android:configChanges="locale|layoutDirection"
+            android:screenOrientation="portrait"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -27,22 +28,27 @@
         <activity
             android:name=".ui.people.RegisterPersonActivity"
             android:configChanges="locale|layoutDirection"
+            android:screenOrientation="portrait"
             android:exported="false" />
         <activity
             android:name=".ui.expense.AddExpenseActivity"
             android:configChanges="locale|layoutDirection"
+            android:screenOrientation="portrait"
             android:exported="false" />
         <activity
             android:name=".ui.split.SplitActivity"
             android:configChanges="locale|layoutDirection"
+            android:screenOrientation="portrait"
             android:exported="false" />
         <activity
             android:name=".ui.history.HistoryActivity"
             android:configChanges="locale|layoutDirection"
+            android:screenOrientation="portrait"
             android:exported="false" />
         <activity
             android:name=".ui.settings.SettingsActivity"
             android:configChanges="locale|layoutDirection"
+            android:screenOrientation="portrait"
             android:exported="false" />
 
         <!-- Per-app language storage below Android 13. -->

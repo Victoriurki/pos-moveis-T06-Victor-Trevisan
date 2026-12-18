@@ -8,7 +8,7 @@ App Android nativo (Kotlin) para dividir a conta de uma refeição coletiva. As 
 Base normativa: [constitution.md](constitution.md) v5. Design: [shared/design.md](shared/design.md). Documentação por módulo: [documentation/](documentation/).
 
 ## Estado do sistema (fato observável)
-- **SDDs implementados:** 12, todos `IMPLEMENTED_` (lista abaixo).
+- **SDDs implementados:** 14, todos `IMPLEMENTED_` (lista abaixo).
 - **Testes:** 160 verdes (JUnit4 + Robolectric), lint sem erros.
 - **Banco:** schema **v5**.
 - **Verificação:** fluxo do enunciado conferido em emulador e no Pixel 6a.
@@ -29,6 +29,8 @@ Base normativa: [constitution.md](constitution.md) v5. Design: [shared/design.md
 | [expense-description](modules/expenses/sdd/IMPLEMENTED_expense-description.md) | L2 | expenses | Descrição opcional da despesa (schema v5) |
 | [share-breakdown](modules/split/sdd/IMPLEMENTED_share-breakdown.md) | L2 | split | Composição do valor de cada pessoa |
 | [english-resource-names](modules/app/sdd/IMPLEMENTED_english-resource-names.md) | L1 | app | Cores e drawables com nomes em inglês |
+| [portrait-only](modules/app/sdd/IMPLEMENTED_portrait-only.md) | L1 | app | App só em retrato |
+| [xiaomi-display](modules/app/sdd/IMPLEMENTED_xiaomi-display.md) | L1 | app | Sem modo escuro forçado; fonte grande sem cortes |
 
 ## Nível da proposta
 **Tecnológico.** Stack, padrões e componentes concretos foram decididos na entrevista: Kotlin, Views/XML, MVVM, Clean leve e SQLiteOpenHelper. A direção visual foi escolhida no canvas de protótipos: B, cubista/brutalista.

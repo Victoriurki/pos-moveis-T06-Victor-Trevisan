@@ -46,9 +46,10 @@ Aplicado (Ciclo de Vida, SQLite e Listas) da pos UTFPR, seguindo o padrao de arq
 - Repositorios e casos de uso sao instanciados exclusivamente pelo `AppContainer` (DI manual); instanciacao em Activity e proibida
 - Toda operacao de repositorio que pode falhar retorna `Outcome<T>` (sucesso ou falha tipada); excecao de SQLite ou de rede nao escapa da camada `data`
 - Acesso ao banco e a rede nunca roda na main thread
-- Dado digitado em tela nao se perde em rotacao nem na troca de idioma (estado vive no ViewModel/SavedStateHandle); a troca de idioma redesenha a tela no lugar, sem recriar a Activity
+- O app roda so em retrato em celulares (SDD portrait-only); dado digitado em tela nao se perde em recriacao (morte de processo, troca de tema) nem na troca de idioma (estado vive no ViewModel/SavedStateHandle); a troca de idioma redesenha a tela no lugar, sem recriar a Activity
 - Toda string visivel ao usuario vem de `res/values/strings.xml`; cores e dimensoes vem de recursos do tema; literal em layout ou codigo de UI e proibido
 - Cores da UI vem exclusivamente dos tokens de `shared/design.md` em `res/values/colors.xml`; nenhum hex fora desse arquivo; nenhum canto arredondado (dialogos inclusive) e todo controle tocavel tem borda de 4dp em `ink`
+- O app nunca e escurecido pelo sistema (`forceDarkAllowed=false` nas telas e nos dialogos) e nenhuma view com texto tem altura fixa: controles usam altura minima e crescem com a fonte do sistema (SDD xiaomi-display)
 - Componentes visuais do enunciado sao obrigatorios: EditText/AutoCompleteTextView no cadastro, CheckBox e Spinner no lancamento, lista (RecyclerView) no rateio
 - Acao destrutiva (excluir pessoa, desfazer despesa, novo rateio, retomar) so acontece depois de confirmacao num dialogo brutalista que explica o efeito
 

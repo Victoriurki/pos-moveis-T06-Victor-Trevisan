@@ -17,8 +17,9 @@
         android:orientation="vertical">
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="72dp"
+            android:layout_height="wrap_content"
             android:background="@drawable/bg_header"
+            android:minHeight="@dimen/touch_row"
             android:orientation="horizontal">
 
             <ImageButton
@@ -76,7 +77,8 @@
                     <RadioButton
                         android:id="@+id/rbBrl"
                         android:layout_width="match_parent"
-                        android:layout_height="56dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/touch_option"
                         android:buttonTint="@color/ink"
                         android:fontFamily="monospace"
                         android:text="@string/settings_currency_brl"
@@ -86,7 +88,8 @@
                     <RadioButton
                         android:id="@+id/rbUsd"
                         android:layout_width="match_parent"
-                        android:layout_height="56dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/touch_option"
                         android:buttonTint="@color/ink"
                         android:fontFamily="monospace"
                         android:text="@string/settings_currency_usd"

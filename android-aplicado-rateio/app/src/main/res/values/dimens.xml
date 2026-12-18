@@ -14,4 +14,13 @@
     <dimen name="text_header">20sp</dimen>
     <dimen name="text_display">52sp</dimen>
     <dimen name="text_amount">28sp</dimen>
+    <!-- Minimum heights: controls grow with a large system font instead of clipping (SDD xiaomi-display). -->
+    <dimen name="touch_row">72dp</dimen>
+    <dimen name="touch_option">56dp</dimen>
+    <dimen name="button_padding_top">12dp</dimen>
+    <dimen name="button_padding_bottom">20dp</dimen>
+    <dimen name="field_padding_vertical">10dp</dimen>
+    <!-- 6dp of the field's hard shadow + 10dp of breathing room. -->
+    <dimen name="field_padding_bottom">16dp</dimen>
+    <dimen name="currency_shadow_gap">6dp</dimen>
 </resources>
