@@ -237,4 +237,106 @@ class SplitHistoryScreensTest {
 
         assertTrue(screen.rowOf(1).auditTexts().any { it.endsWith(" — Jantar") })
     }
+
+    private fun SplitActivity.shareRowOf(name: String): View {
+        val list = findViewById<RecyclerView>(R.id.rvShares)
+        return (0 until list.childCount).map { list.getChildAt(it) }
+            .single { it.findViewById<TextView>(R.id.tvName).text.toString() == name }
+    }
+
+    private fun View.breakdown(): List<String> {
+        val box = findViewById<LinearLayout>(R.id.llBreakdown)
+        if (box.visibility != View.VISIBLE) return emptyList()
+        return (0 until box.childCount).map { (box.getChildAt(it) as TextView).text.toString() }
+    }
+
+    private fun describedExample() = runBlocking {
+        val c = app.container
+        c.registerPerson()("Maria")
+        val jose = (c.registerPerson()("José") as Outcome.Success<Person>).value
+        c.registerPerson()("Pedro")
+        c.addExpense()("45,00", true, null, description = "Jantar")
+        c.addExpense()("15,00", true, null)
+        c.addExpense()("10,00", false, jose.id, description = "Bebida")
+    }
+
+    @Test
+    fun `SB-06 tapping a person shows what makes up the amount`() {
+        describedExample()
+        val screen = Robolectric.buildActivity(SplitActivity::class.java).setup().get()
+        idle()
+
+        screen.shareRowOf("José").findViewById<View>(R.id.shareHeader).performClick(); idle()
+
+        val brl = { cents: Long -> Money.format(cents, Currency.BRL) }
+        assertEquals(
+            listOf(
+                screen.getString(R.string.split_item_described, "Jantar", screen.getString(R.string.split_item_shared, brl(4500), 3, brl(1500))),
+                screen.getString(R.string.split_item_shared, brl(1500), 3, brl(500)),
+                screen.getString(R.string.split_item_described, "Bebida", screen.getString(R.string.split_item_own, brl(1000))),
+            ),
+            screen.shareRowOf("José").breakdown(),
+        )
+        assertEquals("Jantar — Compartilhada: R$ 45,00 ÷ 3 = R$ 15,00", screen.shareRowOf("José").breakdown().first().replace('\u00A0', ' '))
+        assertEquals(screen.getString(R.string.history_expanded),
+            androidx.core.view.ViewCompat.getStateDescription(screen.shareRowOf("José").findViewById(R.id.shareHeader)))
+
+        screen.shareRowOf("José").findViewById<View>(R.id.shareHeader).performClick(); idle()
+        assertTrue(screen.shareRowOf("José").breakdown().isEmpty())
+    }
+
+    @Test
+    fun `SB-07 leftover cents are explained`() {
+        runBlocking {
+            val c = app.container
+            c.registerPerson()("Ana"); c.registerPerson()("Bia"); c.registerPerson()("Caio")
+            c.addExpense()("10,00", true, null); c.addExpense()("10,00", true, null)
+        }
+        val screen = Robolectric.buildActivity(SplitActivity::class.java).setup().get()
+        idle()
+
+        screen.shareRowOf("Ana").findViewById<View>(R.id.shareHeader).performClick(); idle()
+
+        assertEquals(screen.getString(R.string.split_item_rounding, Money.format(1, Currency.BRL)), screen.shareRowOf("Ana").breakdown().last())
+        screen.findViewById<RecyclerView>(R.id.rvShares).scrollToPosition(2); idle() // Ana open pushes Caio below the fold
+        screen.shareRowOf("Caio").findViewById<View>(R.id.shareHeader).performClick(); idle()
+        assertTrue(screen.shareRowOf("Caio").breakdown().none { it.startsWith(screen.getString(R.string.split_item_rounding, "").trim().substringBefore(":")) })
+    }
+
+    @Test
+    fun `SB-08 the open person survives rotation and the language change`() {
+        describedExample()
+        val controller = Robolectric.buildActivity(SplitActivity::class.java).setup()
+        idle()
+        controller.get().shareRowOf("José").findViewById<View>(R.id.shareHeader).performClick(); idle()
+
+        controller.recreate(); idle()
+        assertEquals(3, controller.get().shareRowOf("José").breakdown().size)
+
+        val config = Configuration(controller.get().resources.configuration).apply { setLocale(Locale.ENGLISH) }
+        controller.configurationChange(config); idle()
+        val english = app.createConfigurationContext(config)
+        assertEquals(
+            english.getString(R.string.split_item_described, "Bebida", english.getString(R.string.split_item_own, Money.format(1000, Currency.BRL))),
+            controller.get().shareRowOf("José").breakdown().last(),
+        )
+        val portuguese = app.createConfigurationContext(Configuration(config).apply { setLocale(Locale.forLanguageTag("pt-BR")) })
+        assertTrue("really translated", english.getString(R.string.split_item_own, "x") != portuguese.getString(R.string.split_item_own, "x"))
+    }
+
+    @Test
+    fun `SB-10 a person with nothing to pay says so`() {
+        runBlocking {
+            val c = app.container
+            c.registerPerson()("Ana")
+            val bia = (c.registerPerson()("Bia") as Outcome.Success<Person>).value
+            c.addExpense()("10,00", false, bia.id)
+        }
+        val screen = Robolectric.buildActivity(SplitActivity::class.java).setup().get()
+        idle()
+
+        screen.shareRowOf("Ana").findViewById<View>(R.id.shareHeader).performClick(); idle()
+
+        assertEquals(listOf(screen.getString(R.string.split_item_nothing)), screen.shareRowOf("Ana").breakdown())
+    }
 }

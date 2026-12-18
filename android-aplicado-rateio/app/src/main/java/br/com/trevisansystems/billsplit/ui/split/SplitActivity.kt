@@ -11,6 +11,14 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import br.com.trevisansystems.billsplit.R
+import br.com.trevisansystems.billsplit.domain.ShareItem
+import br.com.trevisansystems.billsplit.domain.OriginalAmount
+import br.com.trevisansystems.billsplit.domain.Money
+import br.com.trevisansystems.billsplit.domain.Currency
+import br.com.trevisansystems.billsplit.databinding.ItemAuditLineBinding
+import androidx.lifecycle.createSavedStateHandle
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.ViewCompat
 import br.com.trevisansystems.billsplit.databinding.ActivitySplitBinding
 import br.com.trevisansystems.billsplit.databinding.ItemShareRowBinding
 import br.com.trevisansystems.billsplit.domain.RateText
@@ -22,7 +30,7 @@ import br.com.trevisansystems.billsplit.ui.motion.MotionActivity
 class SplitActivity : MotionActivity() {
 
     private val viewModel: SplitViewModel by viewModels {
-        viewModelFactory { initializer { SplitViewModel(container.calculateSplit(), container.startNewSplit()) } }
+        viewModelFactory { initializer { SplitViewModel(createSavedStateHandle(), container.calculateSplit(), container.startNewSplit()) } }
     }
 
     /** The Ready already animated: a re-render shows it again without replaying the cascade. */
@@ -41,6 +49,9 @@ class SplitActivity : MotionActivity() {
         binding.rvShares.layoutManager = LinearLayoutManager(this)
         binding.rvShares.adapter = adapter
 
+        observeWhileStarted {
+            viewModel.expandedId.collect { adapter.setExpanded(it) }
+        }
         observeWhileStarted {
             viewModel.events.collect { if (it == SplitEvent.NewSplitStarted) navigateBack() }
         }
@@ -81,32 +92,77 @@ class SplitActivity : MotionActivity() {
         super.onStart()
         viewModel.load()
     }
-}
 
-/** Plain adapter (no async diffing) so a recalculated split is shown in the same frame. */
-private class ShareAdapter : RecyclerView.Adapter<ShareAdapter.Holder>() {
-
-    private var rows: List<ShareRow> = emptyList()
-    private val stripes = listOf(R.color.ocre_acao, R.color.ardosia, R.color.terracota)
-
-    fun setRows(newRows: List<ShareRow>) {
-        rows = newRows
-        @Suppress("NotifyDataSetChanged")
-        notifyDataSetChanged()
+    /** Text of one line of a person's breakdown, in the screen's language (SDD share-breakdown). */
+    private fun line(item: ShareItem, currency: Currency): String {
+        fun money(cents: Long) = Money.format(cents, currency)
+        fun amount(original: OriginalAmount?, cents: Long) =
+            original?.let { getString(R.string.split_amount_converted, Money.format(it.cents, it.currency), money(cents)) } ?: money(cents)
+        fun described(description: String?, text: String) =
+            description?.let { getString(R.string.split_item_described, it, text) } ?: text
+        return when (item) {
+            is ShareItem.SharedPart -> described(
+                item.description,
+                getString(R.string.split_item_shared, amount(item.original, item.totalCents), item.people, money(item.amountCents)),
+            )
+            is ShareItem.OwnExpense -> described(item.description, getString(R.string.split_item_own, amount(item.original, item.amountCents)))
+            is ShareItem.RoundingAdjustment -> getString(R.string.split_item_rounding, money(item.amountCents))
+        }
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        Holder(ItemShareRowBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+    /** Plain adapter (no async diffing) so a recalculated split is shown in the same frame. */
+    private inner class ShareAdapter : RecyclerView.Adapter<ShareAdapter.Holder>() {
 
-    override fun getItemCount() = rows.size
+        private var rows: List<ShareRow> = emptyList()
+        private var expanded: Long? = null
+        private val stripes = listOf(R.color.ocre_acao, R.color.ardosia, R.color.terracota)
 
-    override fun onBindViewHolder(holder: Holder, position: Int) {
-        val row = rows[position]
-        holder.binding.tvName.text = row.name
-        holder.binding.tvAmount.text = row.formattedAmount
-        holder.binding.strip.setBackgroundColor(ContextCompat.getColor(holder.itemView.context, stripes[position % stripes.size]))
-        holder.itemView.contentDescription = "${row.name}, ${row.formattedAmount}"
+        fun setRows(newRows: List<ShareRow>) {
+            rows = newRows
+            @Suppress("NotifyDataSetChanged")
+            notifyDataSetChanged()
+        }
+
+        /** Rebinds only the rows that open or close, so TalkBack keeps its focus on the tapped header. */
+        fun setExpanded(personId: Long?) {
+            if (expanded == personId) return
+            val previous = expanded
+            expanded = personId
+            listOf(previous, personId).forEach { id ->
+                val position = rows.indexOfFirst { it.personId == id }
+                if (id != null && position >= 0) notifyItemChanged(position)
+            }
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+            Holder(ItemShareRowBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
+        override fun getItemCount() = rows.size
+
+        override fun onBindViewHolder(holder: Holder, position: Int) {
+            val row = rows[position]
+            val open = row.personId == expanded
+            val binding = holder.binding
+            binding.tvName.text = row.name
+            binding.tvAmount.text = row.formattedAmount
+            binding.strip.setBackgroundColor(ContextCompat.getColor(this@SplitActivity, stripes[position % stripes.size]))
+            binding.shareHeader.contentDescription = getString(R.string.split_row_description, row.name, row.formattedAmount)
+            binding.shareHeader.onSafeClick { viewModel.toggle(row.personId) }
+            ViewCompat.setStateDescription(
+                binding.shareHeader, getString(if (open) R.string.history_expanded else R.string.history_collapsed),
+            )
+            ViewCompat.replaceAccessibilityAction(
+                binding.shareHeader, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                getString(if (open) R.string.split_toggle_close else R.string.split_toggle_open), null,
+            )
+            binding.llBreakdown.removeAllViews()
+            binding.llBreakdown.visibility = if (open) View.VISIBLE else View.GONE
+            if (open) {
+                val texts = row.items.map { line(it, row.currency) }.ifEmpty { listOf(getString(R.string.split_item_nothing)) }
+                texts.forEach { text -> ItemAuditLineBinding.inflate(layoutInflater, binding.llBreakdown, true).root.text = text }
+            }
+        }
+
+        inner class Holder(val binding: ItemShareRowBinding) : RecyclerView.ViewHolder(binding.root)
     }
-
-    class Holder(val binding: ItemShareRowBinding) : RecyclerView.ViewHolder(binding.root)
 }

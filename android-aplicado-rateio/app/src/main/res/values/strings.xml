@@ -105,6 +105,15 @@
     <string name="expense_line_described">%1$s — %2$s</string>
     <string name="audit_described">%1$s — %2$s</string>
     <string name="error_description_too_long">A descrição pode ter até %1$d caracteres.</string>
+    <string name="split_item_shared">Compartilhada: %1$s ÷ %2$d = %3$s</string>
+    <string name="split_item_own">Só sua: %1$s</string>
+    <string name="split_item_described">%1$s — %2$s</string>
+    <string name="split_item_rounding">Ajuste de centavos da divisão: + %1$s</string>
+    <string name="split_item_nothing">Nada a pagar neste rateio.</string>
+    <string name="split_amount_converted">%1$s → %2$s</string>
+    <string name="split_toggle_open">mostrar a composição do valor</string>
+    <string name="split_toggle_close">esconder a composição do valor</string>
+    <string name="split_row_description">%1$s, %2$s</string>
     <plurals name="history_people">
         <item quantity="one">%d pessoa</item>
         <item quantity="other">%d pessoas</item>

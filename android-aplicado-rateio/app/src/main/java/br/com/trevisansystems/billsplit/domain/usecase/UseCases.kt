@@ -5,6 +5,8 @@ import br.com.trevisansystems.billsplit.domain.SplitSummary
 import br.com.trevisansystems.billsplit.domain.SplitHistoryRepository
 import br.com.trevisansystems.billsplit.domain.ExpenseDescription
 import br.com.trevisansystems.billsplit.domain.ExpenseLine
+import br.com.trevisansystems.billsplit.domain.OriginalAmount
+import br.com.trevisansystems.billsplit.domain.ShareBreakdown
 import br.com.trevisansystems.billsplit.domain.AuditEntry
 import br.com.trevisansystems.billsplit.domain.Currency
 import br.com.trevisansystems.billsplit.domain.CurrencyConverter
@@ -124,12 +126,15 @@ class CalculateSplit(
                 is Outcome.Success -> rate = outcome.value
             }
         }
+        val originals = mutableMapOf<Long, OriginalAmount>()
         val converted = all.map { expense ->
             val cents = CurrencyConverter.convert(expense.amountCents, expense.currency, target, rate)
                 ?: return@withContext Outcome.Failure(AppError.RATE_UNAVAILABLE)
+            if (expense.currency != target) originals[expense.id] = OriginalAmount(expense.amountCents, expense.currency)
             expense.copy(amountCents = cents, currency = target)
         }
-        Outcome.Success(SplitResult(target, SplitCalculator.split(participants, converted), rate))
+        val shares = SplitCalculator.split(participants, converted)
+        Outcome.Success(SplitResult(target, shares, rate, ShareBreakdown.of(participants, converted, originals)))
     }
 }
 

@@ -1,8 +1,11 @@
 package br.com.trevisansystems.billsplit.ui.split
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.trevisansystems.billsplit.domain.AppError
+import br.com.trevisansystems.billsplit.domain.Currency
+import br.com.trevisansystems.billsplit.domain.ShareItem
 import br.com.trevisansystems.billsplit.domain.ExchangeRate
 import br.com.trevisansystems.billsplit.domain.Money
 import br.com.trevisansystems.billsplit.domain.Outcome
@@ -16,7 +19,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-data class ShareRow(val name: String, val formattedAmount: String)
+/** A person's line in the split, with what makes up the amount (SDD share-breakdown). */
+data class ShareRow(
+    val name: String,
+    val formattedAmount: String,
+    val personId: Long,
+    val items: List<ShareItem>,
+    val currency: Currency,
+)
 
 sealed interface SplitState {
     data object Loading : SplitState
@@ -31,12 +41,24 @@ sealed interface SplitEvent {
 }
 
 class SplitViewModel(
+    private val savedState: SavedStateHandle,
     private val calculateSplit: CalculateSplit,
     private val startNewSplit: StartNewSplit,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<SplitState>(SplitState.Loading)
     val state: StateFlow<SplitState> = _state.asStateFlow()
+
+    private val _expandedId = MutableStateFlow(savedState.get<Long>(KEY_EXPANDED)?.takeIf { it != NONE })
+
+    /** The person whose breakdown is open; one at a time, kept across rotation and process death. */
+    val expandedId: StateFlow<Long?> = _expandedId.asStateFlow()
+
+    fun toggle(personId: Long) {
+        val next = if (_expandedId.value == personId) null else personId
+        _expandedId.value = next
+        savedState[KEY_EXPANDED] = next ?: NONE
+    }
 
     private val _events = MutableSharedFlow<SplitEvent>(extraBufferCapacity = 4)
     val events: SharedFlow<SplitEvent> = _events.asSharedFlow()
@@ -52,7 +74,12 @@ class SplitViewModel(
                         SplitState.Empty
                     } else {
                         SplitState.Ready(
-                            rows = result.shares.map { ShareRow(it.person.name, Money.format(it.amountCents, result.currency)) },
+                            rows = result.shares.map {
+                                ShareRow(
+                                    it.person.name, Money.format(it.amountCents, result.currency), it.person.id,
+                                    result.breakdown[it.person.id].orEmpty(), result.currency,
+                                )
+                            },
                             formattedTotal = Money.format(result.shares.sumOf { it.amountCents }, result.currency),
                             rate = result.rateUsed,
                         )
@@ -70,5 +97,10 @@ class SplitViewModel(
                 is Outcome.Failure -> _state.value = SplitState.Error(outcome.error)
             }
         }
+    }
+
+    private companion object {
+        const val KEY_EXPANDED = "expandedPerson"
+        const val NONE = -1L
     }
 }

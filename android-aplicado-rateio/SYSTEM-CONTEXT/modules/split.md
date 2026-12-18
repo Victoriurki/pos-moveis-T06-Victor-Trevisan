@@ -6,3 +6,6 @@
 
 ## Rotulo da cotacao (SDD `split/sdd/IMPLEMENTED_rate-label.md`)
 - Quando ha conversao, o rodape do total mostra "Cotação usada: US$ 1 = R$ 5,7361 · 17/12/2026 09:05" (`domain.RateText`; padrao de data em `rate_date_pattern` por idioma).
+
+## Detalhamento por pessoa (SDD `split/sdd/IMPLEMENTED_share-breakdown.md`)
+- Tocar no nome abre o que compoe o valor (`domain.ShareBreakdown`): parte inteira de cada compartilhada, despesas so da pessoa, conversao (original -> convertido) e, por ultimo, o ajuste de centavos da divisao; a soma e exatamente o valor exibido.

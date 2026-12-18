@@ -18,7 +18,13 @@ data class Share(val person: Person, val amountCents: Long)
 /** USD-BRL quote in micro-units (5.7209 BRL per USD -> 5_720_900) to keep money out of floating point. */
 data class ExchangeRate(val brlPerUsdMicros: Long, val quotedAt: String)
 
-data class SplitResult(val currency: Currency, val shares: List<Share>, val rateUsed: ExchangeRate?)
+data class SplitResult(
+    val currency: Currency,
+    val shares: List<Share>,
+    val rateUsed: ExchangeRate?,
+    /** What makes up each share, by person id (SDD share-breakdown). */
+    val breakdown: Map<Long, List<ShareItem>> = emptyMap(),
+)
 
 sealed interface Outcome<out T> {
     data class Success<T>(val value: T) : Outcome<T>

@@ -101,7 +101,8 @@ class ViewModelsTest {
     private fun expenseVm(state: SavedStateHandle) =
         AddExpenseViewModel(state, AddExpense(expenses, settings, dispatcher), ListParticipants(people, dispatcher), GetCurrency(settings), ListExpenseLines(expenses, dispatcher), UndoExpense(expenses, dispatcher))
 
-    private fun splitVm(calculate: CalculateSplit) = SplitViewModel(calculate, StartNewSplit(history, dispatcher))
+    private fun splitVm(calculate: CalculateSplit, state: SavedStateHandle = SavedStateHandle()) =
+        SplitViewModel(state, calculate, StartNewSplit(history, dispatcher))
 
     private fun historyVm(state: SavedStateHandle = SavedStateHandle()) =
         HistoryViewModel(state, ListSplitHistory(history, dispatcher), GetSplitAudit(history, dispatcher), ResumeSplit(history, dispatcher))
@@ -153,18 +154,14 @@ class ViewModelsTest {
         vm.load()
         advanceUntilIdle()
 
+        // SDD share-breakdown: rows also carry the breakdown, so compare what this CA is about.
+        val ready = vm.state.value as SplitState.Ready
         assertEquals(
-            SplitState.Ready(
-                rows = listOf(
-                    ShareRow("Maria da Silva", "R$ 20,00"),
-                    ShareRow("Jose Pereira", "R$ 30,00"),
-                    ShareRow("Pedro Lima", "R$ 20,00"),
-                ),
-                formattedTotal = "R$ 70,00",
-                rate = null,
-            ),
-            vm.state.value,
+            listOf("Maria da Silva" to "R$ 20,00", "Jose Pereira" to "R$ 30,00", "Pedro Lima" to "R$ 20,00"),
+            ready.rows.map { it.name to it.formattedAmount },
         )
+        assertEquals("R$ 70,00", ready.formattedTotal)
+        assertEquals(null, ready.rate)
     }
 
     @Test
@@ -191,7 +188,7 @@ class ViewModelsTest {
         readyVm.load()
         advanceUntilIdle()
         val ready = readyVm.state.value as SplitState.Ready
-        assertEquals(listOf(ShareRow("Maria da Silva", "R$ 50,00")), ready.rows)
+        assertEquals(listOf("Maria da Silva" to "R$ 50,00"), ready.rows.map { it.name to it.formattedAmount })
         assertEquals(rate, ready.rate)
     }
 
@@ -532,5 +529,54 @@ class ViewModelsTest {
         advanceUntilIdle()
 
         assertEquals(listOf("Jantar", "Bebida"), ListExpenseLines(expenses, dispatcher)().map { it.description })
+    }
+
+    @Test
+    fun `SB-04 converted expenses keep their original amount and round one by one`() = runTest(dispatcher) {
+        RegisterPerson(people, dispatcher)("Maria")
+        RegisterPerson(people, dispatcher)("Ana")
+        val usd = AddExpense(expenses, FakeSettings(Currency.USD), dispatcher)
+        usd("3.50", true, null)
+        usd("0.01", true, null)
+        usd("0.01", true, null)
+        AddExpense(expenses, settings, dispatcher)("10,00", true, null)
+        val rates = ExchangeRateRepositoryImpl(CountingRateSource { ExchangeRate(5_736_100, "x") }, MemoryRateCache()) { "2026-12-18" }
+
+        val result = (CalculateSplit(people, expenses, settings, rates, dispatcher)() as Outcome.Success).value
+
+        val parts = result.breakdown.getValue(result.shares.first().person.id).filterIsInstance<br.com.trevisansystems.billsplit.domain.ShareItem.SharedPart>()
+        assertEquals(br.com.trevisansystems.billsplit.domain.OriginalAmount(350, Currency.USD), parts[0].original)
+        assertEquals(2008L, parts[0].totalCents)
+        assertEquals("each cent converts on its own", listOf(6L, 6L), parts.subList(1, 3).map { it.totalCents })
+        assertEquals("no conversion, no original", null, parts[3].original)
+        result.shares.forEach { share -> assertEquals(share.amountCents, result.breakdown.getValue(share.person.id).sumOf { it.amountCents }) }
+    }
+
+    @Test
+    fun `SB-05 rows carry the breakdown and the open person survives recreation`() = runTest(dispatcher) {
+        RegisterPerson(people, dispatcher)("Maria")
+        val jose = (RegisterPerson(people, dispatcher)("José") as Outcome.Success).value
+        AddExpense(expenses, settings, dispatcher)("45,00", true, null)
+        AddExpense(expenses, settings, dispatcher)("10,00", false, jose.id)
+        val rates = ExchangeRateRepositoryImpl(CountingRateSource { error("no rate needed") }, MemoryRateCache()) { "2026-12-18" }
+        val state = SavedStateHandle()
+        val vm = splitVm(CalculateSplit(people, expenses, settings, rates, dispatcher), state)
+        observe(vm.state)
+        vm.load()
+        advanceUntilIdle()
+
+        val row = (vm.state.value as SplitState.Ready).rows.single { it.personId == jose.id }
+        assertEquals(2, row.items.size)
+        vm.toggle(jose.id)
+        assertEquals(jose.id, vm.expandedId.value)
+
+        val maria = (vm.state.value as SplitState.Ready).rows.first().personId
+        vm.toggle(maria)
+        assertEquals("one open at a time", maria, vm.expandedId.value)
+        vm.toggle(jose.id)
+        val again = splitVm(CalculateSplit(people, expenses, settings, rates, dispatcher), state)
+        assertEquals(jose.id, again.expandedId.value)
+        again.toggle(jose.id)
+        assertEquals(null, again.expandedId.value)
     }
 }
