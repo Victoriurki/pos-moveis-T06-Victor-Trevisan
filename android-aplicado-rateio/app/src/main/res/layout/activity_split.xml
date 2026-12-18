@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/screenRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/creme_fundo">
+
+    <br.com.trevisansystems.billsplit.ui.motion.CubistBackdropView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:facetVariant="3" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="72dp"
+            android:background="@drawable/bg_header"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnBack"
+                style="@style/BrutalBadge"
+                android:contentDescription="@string/action_back"
+                android:background="@drawable/bg_badge_terracota"
+                app:tint="@color/creme_fundo" />
+
+            <TextView
+                style="@style/BrutalHeaderTitle"
+                android:accessibilityHeading="true"
+                android:text="@string/split_title" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/panelTotal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/tinta"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_padding"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/split_total_label"
+                android:textAllCaps="true"
+                android:textColor="@color/creme_fundo"
+                android:textSize="@dimen/text_label"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvTotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-black"
+                android:textColor="@color/ocre_acao"
+                android:textSize="36sp" />
+
+            <TextView
+                android:id="@+id/tvRateInfo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/creme_fundo"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/screen_padding"
+            android:background="@drawable/bg_panel"
+            android:padding="18dp"
+            android:textSize="@dimen/text_body"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvShares"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false" />
+    </LinearLayout>
+
+    <br.com.trevisansystems.billsplit.ui.motion.CubistShardsView
+        android:id="@+id/shards"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</FrameLayout>

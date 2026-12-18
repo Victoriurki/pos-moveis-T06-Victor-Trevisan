@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FORWARD exit: the origin screen steps back to the left and shrinks, like a plane pushed behind. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="@integer/motion_screen_ms"
+    android:interpolator="@android:anim/accelerate_interpolator"
+    android:shareInterpolator="true">
+    <translate android:fromXDelta="0%" android:toXDelta="-25%" />
+    <scale android:fromXScale="1" android:toXScale="0.94" android:fromYScale="1" android:toYScale="0.94"
+        android:pivotX="50%" android:pivotY="50%" />
+</set>

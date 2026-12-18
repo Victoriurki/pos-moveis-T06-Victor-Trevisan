@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FORWARD enter: the new screen arrives from the right as a tilted slab and settles with a short, dry overshoot. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="@integer/motion_screen_ms"
+    android:interpolator="@anim/brutal_overshoot"
+    android:shareInterpolator="true">
+    <translate android:fromXDelta="100%" android:toXDelta="0%" />
+    <rotate android:fromDegrees="-4" android:toDegrees="0" android:pivotX="0%" android:pivotY="100%" />
+</set>

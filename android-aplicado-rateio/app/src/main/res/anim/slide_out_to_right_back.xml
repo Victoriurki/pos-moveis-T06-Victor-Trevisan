@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BACK exit: mirror of slide_in_from_right_forward; the current screen leaves to the right tilting away. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="@integer/motion_screen_ms"
+    android:interpolator="@android:anim/anticipate_interpolator"
+    android:shareInterpolator="true">
+    <translate android:fromXDelta="0%" android:toXDelta="100%" />
+    <rotate android:fromDegrees="0" android:toDegrees="4" android:pivotX="0%" android:pivotY="100%" />
+</set>

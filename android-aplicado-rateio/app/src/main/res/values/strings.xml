@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Default language: Portuguese (Brazil). Every key must also exist in values-en/strings.xml. -->
+<resources>
+    <string name="app_name">Rateio</string>
+    <string name="brand_name">TrevisanSystems</string>
+    <string name="menu_title">Rateio</string>
+    <string name="menu_subtitle">Quem paga o quê na mesa.</string>
+    <string name="menu_register_people">01 Cadastro de Pessoas</string>
+    <string name="menu_add_expense">02 Lançar Despesas</string>
+    <string name="menu_split">Ratear Conta</string>
+    <string name="menu_split_numbered">03 Ratear Conta</string>
+    <string name="menu_settings">04 Configurações</string>
+    <string name="action_back">Voltar</string>
+
+    <string name="register_title">Cadastrar pessoa</string>
+    <string name="register_name_label">Nome:</string>
+    <string name="register_name_hint">Ex.: Maria da Silva</string>
+    <string name="register_button">Cadastrar</string>
+    <string name="register_done">%1$s entrou no rateio.</string>
+    <string name="register_list_show">Ver pessoas cadastradas (%1$d)</string>
+    <string name="register_list_hide">Ocultar pessoas cadastradas</string>
+    <string name="register_list_empty">Ninguém cadastrado ainda.</string>
+    <string name="register_delete_message">Excluir %1$s? As despesas que só essa pessoa pagou passam a ser divididas entre todos.</string>
+    <string name="register_delete_confirm">Excluir</string>
+    <string name="register_delete_cancel">Cancelar</string>
+    <string name="register_delete_action">Excluir %1$s</string>
+    <string name="register_deleted">%1$s saiu do rateio.</string>
+
+    <string name="expense_title">Lançar despesa</string>
+    <string name="expense_amount_hint_brl">0,00</string>
+    <string name="expense_amount_hint_usd">0.00</string>
+    <string name="expense_amount_label">Valor:</string>
+    <string name="expense_shared">Despesa Compartilhada</string>
+    <string name="expense_payer_label">Quem Paga:</string>
+    <string name="expense_payer_ignored">Quem Paga: (ignorado, todos dividem)</string>
+    <string name="expense_no_people">Cadastre pessoas para lançar despesas individuais.</string>
+    <string name="expense_button">Adicionar Despesa</string>
+    <string name="expense_done">Despesa adicionada.</string>
+
+    <string name="split_title">Ratear conta</string>
+    <string name="split_total_label">Total da mesa</string>
+    <string name="split_rate_info">Cotação usada: US$ 1 = %1$s · %2$s</string>
+    <string name="rate_date_pattern">dd/MM/yyyy HH:mm</string>
+    <string name="split_empty">Ninguém no rateio ainda. Cadastre as pessoas primeiro.</string>
+    <string name="split_loading">Calculando…</string>
+
+    <string name="settings_title">Configurações</string>
+    <string name="settings_language_label">Idioma</string>
+    <string name="settings_language_pt">Português (Brasil)</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_currency_label">Moeda</string>
+    <string name="settings_currency_brl">Real (R$)</string>
+    <string name="settings_currency_usd">Dólar americano (US$)</string>
+    <string name="settings_currency_note">Despesas em outra moeda são convertidas pela cotação do dia, consultada na internet. Sem conexão, usamos a última cotação salva.</string>
+
+    <string name="currency_symbol_brl">R$</string>
+    <string name="currency_symbol_usd">US$</string>
+
+    <string name="error_empty_name">Digite um nome.</string>
+    <string name="error_person_already_registered">Essa pessoa já está no rateio.</string>
+    <string name="error_invalid_amount">Valor inválido. Use, por exemplo, 45,00.</string>
+    <string name="error_payer_required">Escolha quem paga, ou marque Despesa Compartilhada.</string>
+    <string name="error_rate_unavailable">Sem cotação do dólar. Conecte-se à internet para converter as despesas.</string>
+    <string name="error_storage_failure">Não foi possível salvar. Tente de novo.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Validation error: three dry horizontal knocks. -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="270" android:fromXDelta="0" android:toXDelta="12dp"
+    android:interpolator="@anim/three_knocks" />

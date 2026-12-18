@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="motion_screen_ms">300</integer>
+    <integer name="motion_shard_ms">420</integer>
+    <integer name="motion_shard_stagger_ms">40</integer>
+    <integer name="motion_list_stagger_ms">60</integer>
+</resources>

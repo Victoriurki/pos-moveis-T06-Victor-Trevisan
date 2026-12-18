@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bill Split</string>
+    <string name="brand_name">TrevisanSystems</string>
+    <string name="menu_title">Bill Split</string>
+    <string name="menu_subtitle">Who pays what at the table.</string>
+    <string name="menu_register_people">01 Register People</string>
+    <string name="menu_add_expense">02 Add Expenses</string>
+    <string name="menu_split">Split the Bill</string>
+    <string name="menu_split_numbered">03 Split the Bill</string>
+    <string name="menu_settings">04 Settings</string>
+    <string name="action_back">Back</string>
+
+    <string name="register_title">Register person</string>
+    <string name="register_name_label">Name:</string>
+    <string name="register_name_hint">E.g. Maria da Silva</string>
+    <string name="register_button">Register</string>
+    <string name="register_done">%1$s joined the split.</string>
+    <string name="register_list_show">Show registered people (%1$d)</string>
+    <string name="register_list_hide">Hide registered people</string>
+    <string name="register_list_empty">Nobody registered yet.</string>
+    <string name="register_delete_message">Remove %1$s? Expenses only this person paid will be split among everyone.</string>
+    <string name="register_delete_confirm">Remove</string>
+    <string name="register_delete_cancel">Cancel</string>
+    <string name="register_delete_action">Remove %1$s</string>
+    <string name="register_deleted">%1$s left the split.</string>
+
+    <string name="expense_title">Add expense</string>
+    <string name="expense_amount_hint_brl">0,00</string>
+    <string name="expense_amount_hint_usd">0.00</string>
+    <string name="expense_amount_label">Amount:</string>
+    <string name="expense_shared">Shared Expense</string>
+    <string name="expense_payer_label">Who Pays:</string>
+    <string name="expense_payer_ignored">Who Pays: (ignored, everyone splits)</string>
+    <string name="expense_no_people">Register people to add individual expenses.</string>
+    <string name="expense_button">Add Expense</string>
+    <string name="expense_done">Expense added.</string>
+
+    <string name="split_title">Split the bill</string>
+    <string name="split_total_label">Table total</string>
+    <string name="split_rate_info">Rate used: US$1 = %1$s · %2$s</string>
+    <string name="rate_date_pattern">MMM d, yyyy h:mm a</string>
+    <string name="split_empty">Nobody in the split yet. Register people first.</string>
+    <string name="split_loading">Calculating…</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_language_label">Language</string>
+    <string name="settings_language_pt">Português (Brasil)</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_currency_label">Currency</string>
+    <string name="settings_currency_brl">Brazilian real (R$)</string>
+    <string name="settings_currency_usd">US dollar (US$)</string>
+    <string name="settings_currency_note">Expenses in another currency are converted with today\'s rate, fetched online. Offline, the last saved rate is used.</string>
+
+    <string name="currency_symbol_brl">R$</string>
+    <string name="currency_symbol_usd">US$</string>
+
+    <string name="error_empty_name">Type a name.</string>
+    <string name="error_person_already_registered">This person is already in the split.</string>
+    <string name="error_invalid_amount">Invalid amount. Use, for example, 45.00.</string>
+    <string name="error_payer_required">Choose who pays, or check Shared Expense.</string>
+    <string name="error_rate_unavailable">No dollar rate. Connect to the internet to convert expenses.</string>
+    <string name="error_storage_failure">Could not save. Try again.</string>
+</resources>

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/screenRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/creme_fundo">
+
+    <br.com.trevisansystems.billsplit.ui.motion.CubistBackdropView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:facetVariant="3" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="72dp"
+            android:background="@drawable/bg_header"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnBack"
+                style="@style/BrutalBadge"
+                android:contentDescription="@string/action_back"
+                android:background="@drawable/bg_badge_tinta"
+                app:tint="@color/ocre_acao" />
+
+            <TextView
+                style="@style/BrutalHeaderTitle"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_title" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/screen_padding">
+
+                <TextView
+                    style="@style/BrutalLabel"
+                    android:labelFor="@id/spLanguage"
+                    android:text="@string/settings_language_label" />
+
+                <Spinner
+                    android:id="@+id/spLanguage"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/field_height"
+                    android:background="@drawable/bg_spinner"
+                    android:popupBackground="@drawable/bg_panel"
+                    android:spinnerMode="dropdown" />
+
+                <TextView
+                    style="@style/BrutalLabel"
+                    android:layout_marginTop="28dp"
+                    android:text="@string/settings_currency_label" />
+
+                <RadioGroup
+                    android:id="@+id/rgCurrency"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_panel"
+                    android:paddingStart="8dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="14dp">
+
+                    <RadioButton
+                        android:id="@+id/rbBrl"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:buttonTint="@color/tinta"
+                        android:fontFamily="monospace"
+                        android:text="@string/settings_currency_brl"
+                        android:textSize="@dimen/text_body"
+                        android:textStyle="bold" />
+
+                    <RadioButton
+                        android:id="@+id/rbUsd"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:buttonTint="@color/tinta"
+                        android:fontFamily="monospace"
+                        android:text="@string/settings_currency_usd"
+                        android:textSize="@dimen/text_body"
+                        android:textStyle="bold" />
+                </RadioGroup>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/settings_currency_note"
+                    android:textColor="@color/cinza_quente"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+
+    <br.com.trevisansystems.billsplit.ui.motion.CubistShardsView
+        android:id="@+id/shards"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</FrameLayout>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/screenRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/creme_fundo">
+
+    <br.com.trevisansystems.billsplit.ui.motion.CubistBackdropView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:facetVariant="0" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_padding">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_logo" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:background="@color/creme_fundo"
+                    android:fontFamily="monospace"
+                    android:text="@string/brand_name"
+                    android:textAllCaps="true"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="150dp"
+                android:accessibilityHeading="true"
+                android:background="@color/creme_fundo"
+                android:fontFamily="sans-serif-black"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/menu_title"
+                android:textAllCaps="true"
+                android:textSize="@dimen/text_display" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@color/creme_fundo"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/menu_subtitle"
+                android:textColor="@color/cinza_quente"
+                android:textSize="@dimen/text_body" />
+
+            <Button
+                android:id="@+id/btnRegisterPeople"
+                style="@style/BrutalButton.Secondary"
+                android:layout_marginTop="32dp"
+                android:text="@string/menu_register_people" />
+
+            <Button
+                android:id="@+id/btnAddExpense"
+                style="@style/BrutalButton.Secondary"
+                android:layout_marginTop="@dimen/gap"
+                android:text="@string/menu_add_expense" />
+
+            <Button
+                android:id="@+id/btnSplit"
+                style="@style/BrutalButton"
+                android:layout_marginTop="@dimen/gap"
+                android:text="@string/menu_split_numbered" />
+
+            <Button
+                android:id="@+id/btnSettings"
+                style="@style/BrutalButton.Secondary"
+                android:layout_marginTop="@dimen/gap"
+                android:text="@string/menu_settings" />
+        </LinearLayout>
+    </ScrollView>
+
+    <br.com.trevisansystems.billsplit.ui.motion.CubistShardsView
+        android:id="@+id/shards"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</FrameLayout>

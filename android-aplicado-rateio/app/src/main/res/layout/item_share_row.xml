@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_row"
+    android:minHeight="72dp"
+    android:orientation="horizontal">
+
+    <View
+        android:id="@+id/strip"
+        android:layout_width="18dp"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="@dimen/border" />
+
+    <View
+        android:layout_width="@dimen/border"
+        android:layout_height="match_parent"
+        android:background="@color/tinta" />
+
+    <TextView
+        android:id="@+id/tvName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:layout_weight="1"
+        android:paddingStart="14dp"
+        android:paddingEnd="8dp"
+        android:textAllCaps="true"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvAmount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:fontFamily="sans-serif-black"
+        android:paddingStart="8dp"
+        android:paddingEnd="14dp"
+        android:textSize="20sp" />
+</LinearLayout>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Only network call: the USD-BRL quote (AwesomeAPI), no user data sent. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- allowBackup=false: participant names are personal data and stay on the device. -->
+    <application
+        android:name=".BillSplitApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@drawable/ic_logo"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.BillSplit">
+
+        <activity
+            android:name=".ui.menu.MainActivity"
+            android:configChanges="locale|layoutDirection"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".ui.people.RegisterPersonActivity"
+            android:configChanges="locale|layoutDirection"
+            android:exported="false" />
+        <activity
+            android:name=".ui.expense.AddExpenseActivity"
+            android:configChanges="locale|layoutDirection"
+            android:exported="false" />
+        <activity
+            android:name=".ui.split.SplitActivity"
+            android:configChanges="locale|layoutDirection"
+            android:exported="false" />
+        <activity
+            android:name=".ui.settings.SettingsActivity"
+            android:configChanges="locale|layoutDirection"
+            android:exported="false" />
+
+        <!-- Per-app language storage below Android 13. -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data android:name="autoStoreLocales" android:value="true" />
+        </service>
+    </application>
+</manifest>

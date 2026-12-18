@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Split rows slam in from the side, one after the other (see layout_cascade). -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="260" android:interpolator="@anim/brutal_overshoot" android:shareInterpolator="true">
+    <translate android:fromXDelta="-110%" android:toXDelta="0%" />
+    <rotate android:fromDegrees="-3" android:toDegrees="0" android:pivotX="0%" android:pivotY="0%" />
+</set>

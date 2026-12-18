@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.BillSplit" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/creme_fundo</item>
+        <item name="android:statusBarColor">@color/creme_fundo</item>
+        <item name="android:navigationBarColor">@color/creme_fundo</item>
+        <item name="android:textColor">@color/tinta</item>
+        <item name="android:textColorHint">@color/cinza_quente</item>
+        <item name="colorPrimary">@color/tinta</item>
+        <item name="colorPrimaryDark">@color/tinta</item>
+        <item name="colorAccent">@color/tinta</item>
+        <item name="colorControlNormal">@color/tinta</item>
+        <item name="colorControlActivated">@color/tinta</item>
+        <item name="android:fontFamily">monospace</item>
+    </style>
+
+    <style name="BrutalLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">@dimen/text_label</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColor">@color/tinta</item>
+        <item name="android:layout_marginBottom">8dp</item>
+    </style>
+
+    <style name="BrutalButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">72dp</item>
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">76dp</item>
+        <item name="android:paddingBottom">@dimen/hard_shadow</item>
+        <item name="android:textSize">@dimen/text_button</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:textColor">@color/tinta</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+
+    <style name="BrutalButton.Secondary">
+        <item name="android:background">@drawable/bg_button_secondary</item>
+    </style>
+
+    <style name="BrutalField">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/field_height</item>
+        <item name="android:background">@drawable/bg_field</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingBottom">6dp</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColor">@color/tinta</item>
+    </style>
+
+    <style name="BrutalHeaderTitle">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_gravity">center_vertical</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textSize">@dimen/text_header</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:textColor">@color/tinta</item>
+    </style>
+
+    <style name="BrutalBadge">
+        <item name="android:layout_width">72dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:src">@drawable/ic_arrow_back</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:contentDescription">@string/action_back</item>
+    </style>
+
+    <style name="BrutalFeedback">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@color/tinta</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:textColor">@color/ocre_acao</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:visibility">invisible</item>
+        <item name="android:accessibilityLiveRegion">polite</item>
+    </style>
+</resources>
