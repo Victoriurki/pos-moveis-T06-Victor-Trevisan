@@ -4,7 +4,7 @@
     android:id="@+id/screenRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/creme_fundo">
+    android:background="@color/cream_background">
 
     <br.com.trevisansystems.billsplit.ui.motion.CubistBackdropView
         android:layout_width="match_parent"
@@ -25,9 +25,9 @@
             <ImageButton
                 android:id="@+id/btnBack"
                 style="@style/BrutalBadge"
-                android:background="@drawable/bg_badge_terracota"
+                android:background="@drawable/bg_badge_terracotta"
                 android:contentDescription="@string/action_back"
-                app:tint="@color/creme_fundo" />
+                app:tint="@color/cream_background" />
 
             <TextView
                 style="@style/BrutalHeaderTitle"
@@ -58,7 +58,7 @@
                     android:background="@drawable/bg_panel"
                     android:padding="18dp"
                     android:text="@string/history_empty"
-                    android:textColor="@color/tinta"
+                    android:textColor="@color/ink"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold"
                     android:visibility="gone" />

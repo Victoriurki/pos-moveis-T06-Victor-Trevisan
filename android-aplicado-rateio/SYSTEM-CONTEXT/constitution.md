@@ -38,7 +38,7 @@ Aplicado (Ciclo de Vida, SQLite e Listas) da pos UTFPR, seguindo o padrao de arq
 - Acesso ao banco e a rede nunca roda na main thread
 - Dado digitado em tela nao se perde em rotacao (estado de formulario vive no ViewModel/SavedStateHandle)
 - Toda string visivel ao usuario vem de `res/values/strings.xml`; cores e dimensoes vem de recursos do tema; literal em layout ou codigo de UI e proibido
-- Cores da UI vem exclusivamente dos tokens de `shared/design.md` em `res/values/colors.xml`; nenhum hex fora desse arquivo; nenhum canto arredondado (dialogos inclusive) e todo controle tocavel tem borda de 4dp em `tinta`
+- Cores da UI vem exclusivamente dos tokens de `shared/design.md` em `res/values/colors.xml`; nenhum hex fora desse arquivo; nenhum canto arredondado (dialogos inclusive) e todo controle tocavel tem borda de 4dp em `ink`
 - Componentes visuais do enunciado sao obrigatorios: EditText/AutoCompleteTextView no cadastro, CheckBox e Spinner no lancamento, lista (RecyclerView) no rateio
 
 ## stack-aprovada
@@ -125,7 +125,7 @@ fora-do-escopo:
   motivo: o tema da avaliacao e Ciclo de Vida; uma Activity por tela torna o ciclo observavel e e o modelo da disciplina
   data: 2026-12-17
 
-- decisao: Direcao visual B cubista/brutalista com marca TrevisanSystems (planos facetados ocre/ardosia/terracota sobre creme, bordas pretas de 4dp, sombra dura sem desfoque, raio zero, Archivo Black + Space Mono, botoes solidos com bloco de seta e estado pressionado que afunda)
+- decisao: Direcao visual B cubista/brutalista com marca TrevisanSystems (planos facetados ocre/slate/terracotta sobre creme, bordas pretas de 4dp, sombra dura sem desfoque, raio zero, Archivo Black + Space Mono, botoes solidos com bloco de seta e estado pressionado que afunda)
   motivo: escolhida pelo desenvolvedor entre os prototipos A minimalista e B no canvas "Rateio — protótipos TrevisanSystems", com ajustes pedidos (botoes com mais aspecto de clicaveis; paleta escrita). Fonte dos tokens: `shared/design.md`
   substitui: "Direcao visual (minimalista x criativa) ... decididas pelo desenvolvedor a partir de prototipos" (pendente na v1)
   data: 2026-12-17

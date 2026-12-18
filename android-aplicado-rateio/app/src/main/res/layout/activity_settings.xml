@@ -4,7 +4,7 @@
     android:id="@+id/screenRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/creme_fundo">
+    android:background="@color/cream_background">
 
     <br.com.trevisansystems.billsplit.ui.motion.CubistBackdropView
         android:layout_width="match_parent"
@@ -25,8 +25,8 @@
                 android:id="@+id/btnBack"
                 style="@style/BrutalBadge"
                 android:contentDescription="@string/action_back"
-                android:background="@drawable/bg_badge_tinta"
-                app:tint="@color/ocre_acao" />
+                android:background="@drawable/bg_badge_ink"
+                app:tint="@color/ochre_action" />
 
             <TextView
                 style="@style/BrutalHeaderTitle"
@@ -77,7 +77,7 @@
                         android:id="@+id/rbBrl"
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
-                        android:buttonTint="@color/tinta"
+                        android:buttonTint="@color/ink"
                         android:fontFamily="monospace"
                         android:text="@string/settings_currency_brl"
                         android:textSize="@dimen/text_body"
@@ -87,7 +87,7 @@
                         android:id="@+id/rbUsd"
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
-                        android:buttonTint="@color/tinta"
+                        android:buttonTint="@color/ink"
                         android:fontFamily="monospace"
                         android:text="@string/settings_currency_usd"
                         android:textSize="@dimen/text_body"
@@ -99,7 +99,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:text="@string/settings_currency_note"
-                    android:textColor="@color/cinza_quente"
+                    android:textColor="@color/warm_gray"
                     android:textSize="14sp" />
             </LinearLayout>
         </ScrollView>

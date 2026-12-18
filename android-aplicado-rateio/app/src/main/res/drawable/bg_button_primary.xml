@@ -2,22 +2,22 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_enabled="false">
         <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-            <item android:right="8dp" android:bottom="8dp"><shape><solid android:color="@color/creme_desabilitado" /><stroke android:width="@dimen/border" android:color="@color/cinza_quente" android:dashWidth="10dp" android:dashGap="6dp" /></shape></item>
+            <item android:right="8dp" android:bottom="8dp"><shape><solid android:color="@color/cream_disabled" /><stroke android:width="@dimen/border" android:color="@color/warm_gray" android:dashWidth="10dp" android:dashGap="6dp" /></shape></item>
         </layer-list>
     </item>
     <item android:state_pressed="true">
         <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
             
-            <item android:left="8dp" android:top="8dp"><shape><solid android:color="@color/ocre_pressionado" /><stroke android:width="@dimen/border" android:color="@color/tinta" /></shape></item>
-            <item android:left="8dp" android:top="8dp" android:width="@dimen/arrow_block" android:gravity="end|fill_vertical"><shape><solid android:color="@color/tinta" /></shape></item>
+            <item android:left="8dp" android:top="8dp"><shape><solid android:color="@color/ochre_pressed" /><stroke android:width="@dimen/border" android:color="@color/ink" /></shape></item>
+            <item android:left="8dp" android:top="8dp" android:width="@dimen/arrow_block" android:gravity="end|fill_vertical"><shape><solid android:color="@color/ink" /></shape></item>
             <item android:top="8dp" android:right="16dp" android:width="24dp" android:height="24dp" android:gravity="end|center_vertical" android:drawable="@drawable/ic_arrow_forward" />
         </layer-list>
     </item>
     <item>
         <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-            <item android:left="8dp" android:top="8dp"><shape><solid android:color="@color/tinta" /></shape></item>
-            <item android:right="8dp" android:bottom="8dp"><shape><solid android:color="@color/ocre_acao" /><stroke android:width="@dimen/border" android:color="@color/tinta" /></shape></item>
-            <item android:right="8dp" android:bottom="8dp" android:width="@dimen/arrow_block" android:gravity="end|fill_vertical"><shape><solid android:color="@color/tinta" /></shape></item>
+            <item android:left="8dp" android:top="8dp"><shape><solid android:color="@color/ink" /></shape></item>
+            <item android:right="8dp" android:bottom="8dp"><shape><solid android:color="@color/ochre_action" /><stroke android:width="@dimen/border" android:color="@color/ink" /></shape></item>
+            <item android:right="8dp" android:bottom="8dp" android:width="@dimen/arrow_block" android:gravity="end|fill_vertical"><shape><solid android:color="@color/ink" /></shape></item>
             <item android:right="24dp" android:bottom="8dp" android:width="24dp" android:height="24dp" android:gravity="end|center_vertical" android:drawable="@drawable/ic_arrow_forward" />
         </layer-list>
     </item>

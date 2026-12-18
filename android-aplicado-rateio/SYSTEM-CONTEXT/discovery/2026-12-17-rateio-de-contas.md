@@ -64,3 +64,4 @@ Exemplo de aceite do enunciado: 3 pessoas; jantar 45,00 (compartilhado); bebida 
 - SDD input-safety — 2026-12-18 (IMPLEMENTED, L2)
 - SDD expense-description — 2026-12-18 (IMPLEMENTED, L2)
 - SDD share-breakdown — 2026-12-18 (IMPLEMENTED, L2)
+- SDD english-resource-names — 2026-12-18 (IMPLEMENTED, L1)

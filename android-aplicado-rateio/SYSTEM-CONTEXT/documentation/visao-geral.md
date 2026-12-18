@@ -12,7 +12,7 @@ Divide a conta de uma refeicao coletiva (Avaliacao de Android Aplicado, UTFPR):
 ## Como rodar
 ```bash
 ./gradlew assembleDebug          # APK em app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest      # 158 testes (JUnit + Robolectric)
+./gradlew testDebugUnitTest      # 160 testes (JUnit + Robolectric)
 ./gradlew lintDebug              # 0 erros
 ```
 JDK 17 (Robolectric fixado no SDK 35 em `app/src/test/resources/robolectric.properties`; o SDK 36 exigiria Java 21).

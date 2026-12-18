@@ -2,7 +2,7 @@
 > Metadados: usuario `victo` · branch `feat/rateio-de-contas` · atualizado em 2026-12-17 11:25 -0300 · base: constitution v3 · SDD `modules/app/sdd/bill-split-v1.md` v3 · tokens: ~5200
 - `ui.motion.NavDirection` (FORWARD/BACK) e `TransitionSpec.of` -> par de `res/anim`
 - FORWARD: nova tela entra da direita com -4 graus assentando; origem recua para a esquerda (25%, 0,94). BACK: espelho exato
-- `CubistShardsView`: tres planos (ocre/ardosia/terracota) cruzam a tela no sentido da navegacao ao entrar
+- `CubistShardsView`: tres planos (ocre/slate/terracotta) cruzam a tela no sentido da navegacao ao entrar
 - Botao afunda 8dp na sombra; lista entra em cascata; erro sacode o campo; tudo desligado com escala de animacao 0
 
 ## Troca de idioma sem recriacao (SDD `motion/sdd/IMPLEMENTED_seamless-language.md`)

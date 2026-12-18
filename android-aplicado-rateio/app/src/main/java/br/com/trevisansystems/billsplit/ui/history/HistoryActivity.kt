@@ -145,6 +145,6 @@ class HistoryActivity : MotionActivity() {
 
     private companion object {
         const val REQUEST_RESUME = "resumeSplit"
-        val STRIPES = listOf(R.color.ocre_acao, R.color.ardosia, R.color.terracota)
+        val STRIPES = listOf(R.color.ochre_action, R.color.slate, R.color.terracotta)
     }
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Screen header: cream band with a 4dp ink rule underneath. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><shape><solid android:color="@color/tinta" /></shape></item>
-    <item android:bottom="@dimen/border"><shape><solid android:color="@color/creme_fundo" /></shape></item>
+    <item><shape><solid android:color="@color/ink" /></shape></item>
+    <item android:bottom="@dimen/border"><shape><solid android:color="@color/cream_background" /></shape></item>
 </layer-list>

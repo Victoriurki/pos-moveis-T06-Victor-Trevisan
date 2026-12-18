@@ -10,6 +10,6 @@
     android:gravity="center_vertical"
     android:paddingStart="14dp"
     android:paddingEnd="44dp"
-    android:textColor="@color/tinta"
+    android:textColor="@color/ink"
     android:textSize="@dimen/text_body"
     android:textStyle="bold" />

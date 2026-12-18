@@ -1,10 +1,10 @@
-<!-- TrevisanSystems mark: three faceted planes (ocre, ardosia, terracota) outlined in ink. -->
+<!-- TrevisanSystems mark: three faceted planes (ochre, slate, terracotta) outlined in ink. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="56dp" android:height="56dp" android:viewportWidth="56" android:viewportHeight="56">
-    <path android:pathData="M2,2L54,2L40,20L8,16Z" android:fillColor="@color/ocre_acao"
-        android:strokeColor="@color/tinta" android:strokeWidth="3" android:strokeLineJoin="miter" />
-    <path android:pathData="M20,14L36,18L32,54L16,46Z" android:fillColor="@color/ardosia"
-        android:strokeColor="@color/tinta" android:strokeWidth="3" android:strokeLineJoin="miter" />
-    <path android:pathData="M36,30L54,40L44,54L30,48Z" android:fillColor="@color/terracota"
-        android:strokeColor="@color/tinta" android:strokeWidth="3" android:strokeLineJoin="miter" />
+    <path android:pathData="M2,2L54,2L40,20L8,16Z" android:fillColor="@color/ochre_action"
+        android:strokeColor="@color/ink" android:strokeWidth="3" android:strokeLineJoin="miter" />
+    <path android:pathData="M20,14L36,18L32,54L16,46Z" android:fillColor="@color/slate"
+        android:strokeColor="@color/ink" android:strokeWidth="3" android:strokeLineJoin="miter" />
+    <path android:pathData="M36,30L54,40L44,54L30,48Z" android:fillColor="@color/terracotta"
+        android:strokeColor="@color/ink" android:strokeWidth="3" android:strokeLineJoin="miter" />
 </vector>

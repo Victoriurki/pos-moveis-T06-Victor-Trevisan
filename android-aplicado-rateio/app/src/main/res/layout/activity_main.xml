@@ -4,7 +4,7 @@
     android:id="@+id/screenRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/creme_fundo">
+    android:background="@color/cream_background">
 
     <br.com.trevisansystems.billsplit.ui.motion.CubistBackdropView
         android:layout_width="match_parent"
@@ -37,7 +37,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
-                    android:background="@color/creme_fundo"
+                    android:background="@color/cream_background"
                     android:fontFamily="monospace"
                     android:text="@string/brand_name"
                     android:textAllCaps="true"
@@ -50,7 +50,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="150dp"
                 android:accessibilityHeading="true"
-                android:background="@color/creme_fundo"
+                android:background="@color/cream_background"
                 android:fontFamily="sans-serif-black"
                 android:paddingStart="4dp"
                 android:paddingEnd="4dp"
@@ -62,11 +62,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:background="@color/creme_fundo"
+                android:background="@color/cream_background"
                 android:paddingStart="4dp"
                 android:paddingEnd="4dp"
                 android:text="@string/menu_subtitle"
-                android:textColor="@color/cinza_quente"
+                android:textColor="@color/warm_gray"
                 android:textSize="@dimen/text_body" />
 
             <Button

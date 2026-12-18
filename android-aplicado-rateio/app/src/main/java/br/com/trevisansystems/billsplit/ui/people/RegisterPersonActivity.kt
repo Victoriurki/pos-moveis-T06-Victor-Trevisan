@@ -111,6 +111,6 @@ class RegisterPersonActivity : MotionActivity() {
     }
 
     private companion object {
-        val STRIPES = listOf(R.color.ocre_acao, R.color.ardosia, R.color.terracota)
+        val STRIPES = listOf(R.color.ochre_action, R.color.slate, R.color.terracotta)
     }
 }

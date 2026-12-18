@@ -115,7 +115,7 @@ class SplitActivity : MotionActivity() {
 
         private var rows: List<ShareRow> = emptyList()
         private var expanded: Long? = null
-        private val stripes = listOf(R.color.ocre_acao, R.color.ardosia, R.color.terracota)
+        private val stripes = listOf(R.color.ochre_action, R.color.slate, R.color.terracotta)
 
         fun setRows(newRows: List<ShareRow>) {
             rows = newRows

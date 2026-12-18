@@ -5,5 +5,5 @@
     android:fontFamily="monospace"
     android:paddingTop="4dp"
     android:paddingBottom="4dp"
-    android:textColor="@color/tinta"
+    android:textColor="@color/ink"
     android:textSize="13sp" />

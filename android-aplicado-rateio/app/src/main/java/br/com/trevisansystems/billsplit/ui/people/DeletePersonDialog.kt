@@ -31,7 +31,7 @@ class DeletePersonDialog : DialogFragment() {
         }
         return Dialog(requireContext()).apply {
             setContentView(binding.root)
-            window?.setBackgroundDrawableResource(R.color.transparente)
+            window?.setBackgroundDrawableResource(R.color.transparent)
         }
     }
 

@@ -7,6 +7,6 @@
     <path
         android:pathData="M4,4 L16,16 M16,4 L4,16"
         android:strokeWidth="3.5"
-        android:strokeColor="@color/creme_fundo"
+        android:strokeColor="@color/cream_background"
         android:strokeLineCap="square" />
 </vector>

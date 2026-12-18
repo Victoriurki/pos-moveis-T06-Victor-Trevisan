@@ -16,9 +16,9 @@ class CubistBackdropView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     private val variant: Int
-    private val ocre = paint(R.color.ocre_acao)
-    private val slate = paint(R.color.ardosia)
-    private val terracotta = paint(R.color.terracota)
+    private val ocre = paint(R.color.ochre_action)
+    private val slate = paint(R.color.slate)
+    private val terracotta = paint(R.color.terracotta)
     private val path = Path()
 
     init {

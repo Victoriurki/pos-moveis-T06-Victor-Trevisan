@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Header badge (back button): slate fill, 4dp ink rule on the right and bottom; darkens when pressed. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <layer-list>
+            <item><shape><solid android:color="@color/ink" /></shape></item>
+        </layer-list>
+    </item>
+    <item>
+        <layer-list>
+            <item><shape><solid android:color="@color/ink" /></shape></item>
+            <item android:right="@dimen/border" android:bottom="@dimen/border"><shape><solid android:color="@color/slate" /></shape></item>
+        </layer-list>
+    </item>
+</selector>

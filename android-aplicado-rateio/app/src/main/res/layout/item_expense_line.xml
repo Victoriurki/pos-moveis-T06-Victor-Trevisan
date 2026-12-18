@@ -16,7 +16,7 @@
     <View
         android:layout_width="@dimen/border"
         android:layout_height="match_parent"
-        android:background="@color/tinta" />
+        android:background="@color/ink" />
 
     <TextView
         android:id="@+id/tvExpense"
@@ -29,7 +29,7 @@
         android:paddingTop="10dp"
         android:paddingEnd="14dp"
         android:paddingBottom="10dp"
-        android:textColor="@color/tinta"
+        android:textColor="@color/ink"
         android:textSize="15sp"
         android:textStyle="bold" />
 
@@ -38,6 +38,6 @@
         android:layout_width="56dp"
         android:layout_height="56dp"
         android:layout_gravity="center_vertical"
-        android:background="@drawable/bg_badge_terracota"
+        android:background="@drawable/bg_badge_terracotta"
         android:src="@drawable/ic_close" />
 </LinearLayout>

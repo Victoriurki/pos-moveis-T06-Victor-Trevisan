@@ -106,7 +106,7 @@ Um banco novo é criado pelo mesmo caminho das migrações, então os dois têm 
 ```bash
 cd android-aplicado-rateio
 ./gradlew testDebugUnitTest lintDebug
-# resultado esperado: 158/158 testes verdes e lint sem erros
+# resultado esperado: 160/160 testes verdes e lint sem erros
 ```
 
 Os testes cobrem domínio (centavos, rateio, conversão, máscara, nomes), banco (migrações, unicidade, exclusão com rollback, histórico, arquivar e retomar, auditoria atômica, idempotência), ViewModels (estado, eventos, rotação, ordem de respostas assíncronas) e telas via Robolectric (navegação, troca de idioma no lugar, teclado, lista e exclusão, histórico, toque duplo e colar). Proteções críticas foram validadas também por sabotagem: removida a transação ou a chave, os testes correspondentes falham.

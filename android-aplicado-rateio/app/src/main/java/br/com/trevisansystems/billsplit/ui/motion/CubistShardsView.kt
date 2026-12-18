@@ -20,11 +20,11 @@ class CubistShardsView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
 ) : View(context, attrs) {
 
-    private val fills = listOf(R.color.ocre_acao, R.color.ardosia, R.color.terracota).map { color ->
+    private val fills = listOf(R.color.ochre_action, R.color.slate, R.color.terracotta).map { color ->
         Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = ContextCompat.getColor(context, color); style = Paint.Style.FILL }
     }
     private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.tinta)
+        color = ContextCompat.getColor(context, R.color.ink)
         style = Paint.Style.STROKE
         strokeWidth = resources.getDimension(R.dimen.border)
         strokeJoin = Paint.Join.MITER

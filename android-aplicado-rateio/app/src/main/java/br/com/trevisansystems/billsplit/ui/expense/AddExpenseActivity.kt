@@ -165,7 +165,7 @@ class AddExpenseActivity : MotionActivity() {
 
     private companion object {
         const val REQUEST_UNDO = "undoExpense"
-        val STRIPES = listOf(R.color.ocre_acao, R.color.ardosia, R.color.terracota)
+        val STRIPES = listOf(R.color.ochre_action, R.color.slate, R.color.terracotta)
     }
 
     override fun onStart() {
