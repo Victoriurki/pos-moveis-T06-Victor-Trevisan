@@ -57,6 +57,7 @@ class ScreensTest {
             R.id.btnSettings to SettingsActivity::class.java,
         )
         expected.forEach { (button, screen) ->
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(700)) // a user-like pause between taps (input-safety)
             menu.findViewById<View>(button).performClick()
             assertEquals(screen.name, shadowOf(menu).nextStartedActivity.component?.className)
         }

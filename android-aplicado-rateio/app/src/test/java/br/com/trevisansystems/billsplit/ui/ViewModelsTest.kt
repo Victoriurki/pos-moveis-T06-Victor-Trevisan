@@ -1,5 +1,22 @@
 package br.com.trevisansystems.billsplit.ui
 
+import br.com.trevisansystems.billsplit.data.dao.SplitDao
+import br.com.trevisansystems.billsplit.data.repository.SplitHistoryRepositoryImpl
+import br.com.trevisansystems.billsplit.domain.usecase.ListExpenseLines
+import br.com.trevisansystems.billsplit.domain.usecase.UndoExpense
+import br.com.trevisansystems.billsplit.domain.usecase.StartNewSplit
+import br.com.trevisansystems.billsplit.domain.usecase.ListSplitHistory
+import br.com.trevisansystems.billsplit.domain.usecase.GetSplitAudit
+import br.com.trevisansystems.billsplit.domain.usecase.ResumeSplit
+import br.com.trevisansystems.billsplit.domain.AuditAction
+import br.com.trevisansystems.billsplit.domain.Expense
+import br.com.trevisansystems.billsplit.domain.ExpenseRepository
+import br.com.trevisansystems.billsplit.domain.AuditEntry
+import br.com.trevisansystems.billsplit.domain.SplitSummary
+import br.com.trevisansystems.billsplit.domain.SplitHistoryRepository
+import br.com.trevisansystems.billsplit.ui.history.HistoryEvent
+import br.com.trevisansystems.billsplit.ui.history.HistoryViewModel
+import br.com.trevisansystems.billsplit.ui.expense.ExpenseEvent
 import androidx.lifecycle.SavedStateHandle
 import br.com.trevisansystems.billsplit.data.FakeSettings
 import br.com.trevisansystems.billsplit.data.MemoryRateCache
@@ -24,10 +41,10 @@ import br.com.trevisansystems.billsplit.domain.usecase.ListParticipants
 import br.com.trevisansystems.billsplit.domain.usecase.RegisterPerson
 import br.com.trevisansystems.billsplit.domain.usecase.SuggestNames
 import br.com.trevisansystems.billsplit.ui.expense.AddExpenseViewModel
-import br.com.trevisansystems.billsplit.ui.expense.ExpenseEvent
 import br.com.trevisansystems.billsplit.ui.people.RegisterEvent
 import br.com.trevisansystems.billsplit.ui.people.RegisterPersonViewModel
 import br.com.trevisansystems.billsplit.ui.split.ShareRow
+import br.com.trevisansystems.billsplit.ui.split.SplitEvent
 import br.com.trevisansystems.billsplit.ui.split.SplitState
 import br.com.trevisansystems.billsplit.ui.split.SplitViewModel
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +66,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** CA-25, CA-26, CA-27, CA-34, CA-35, CA-36 */
+/** CA-25, CA-26, CA-27, CA-34, CA-35, CA-36; RP-03..05, RP-15; HS-09..11 */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class ViewModelsTest {
@@ -58,6 +75,7 @@ class ViewModelsTest {
     private lateinit var helper: BillSplitDbHelper
     private lateinit var people: PersonRepositoryImpl
     private lateinit var expenses: ExpenseRepositoryImpl
+    private lateinit var history: SplitHistoryRepositoryImpl
     private val settings = FakeSettings(Currency.BRL)
 
     @Before fun setUp() {
@@ -65,6 +83,7 @@ class ViewModelsTest {
         helper = inMemoryDb()
         people = PersonRepositoryImpl(PersonDao(helper))
         expenses = ExpenseRepositoryImpl(ExpenseDao(helper))
+        history = SplitHistoryRepositoryImpl(SplitDao(helper))
     }
 
     @After fun tearDown() {
@@ -80,7 +99,12 @@ class ViewModelsTest {
     }
 
     private fun expenseVm(state: SavedStateHandle) =
-        AddExpenseViewModel(state, AddExpense(expenses, settings, dispatcher), ListParticipants(people, dispatcher), GetCurrency(settings))
+        AddExpenseViewModel(state, AddExpense(expenses, settings, dispatcher), ListParticipants(people, dispatcher), GetCurrency(settings), ListExpenseLines(expenses, dispatcher), UndoExpense(expenses, dispatcher))
+
+    private fun splitVm(calculate: CalculateSplit) = SplitViewModel(calculate, StartNewSplit(history, dispatcher))
+
+    private fun historyVm(state: SavedStateHandle = SavedStateHandle()) =
+        HistoryViewModel(state, ListSplitHistory(history, dispatcher), GetSplitAudit(history, dispatcher), ResumeSplit(history, dispatcher))
 
     private fun registerVm(state: SavedStateHandle = SavedStateHandle()) =
         RegisterPersonViewModel(state, RegisterPerson(people, dispatcher), SuggestNames(people, dispatcher), ListRegisteredNames(people, dispatcher), DeletePerson(people, dispatcher))
@@ -123,7 +147,7 @@ class ViewModelsTest {
         listOf(add("45,00", true, null), add("15,00", true, null), add("10,00", false, jose))
             .forEach { assertEquals(Outcome.Success::class, it::class) }
         val rates = ExchangeRateRepositoryImpl(CountingRateSource { ExchangeRate(5_000_000, "x") }, MemoryRateCache()) { "2026-12-17" }
-        val vm = SplitViewModel(CalculateSplit(people, expenses, settings, rates, dispatcher))
+        val vm = splitVm(CalculateSplit(people, expenses, settings, rates, dispatcher))
         observe(vm.state)
 
         vm.load()
@@ -146,7 +170,7 @@ class ViewModelsTest {
     @Test
     fun `CA-34 Empty without participants, Error without rate, Ready with rate label`() = runTest(dispatcher) {
         val offline = ExchangeRateRepositoryImpl(CountingRateSource { throw java.io.IOException("offline") }, MemoryRateCache()) { "2026-12-17" }
-        val emptyVm = SplitViewModel(CalculateSplit(people, expenses, settings, offline, dispatcher))
+        val emptyVm = splitVm(CalculateSplit(people, expenses, settings, offline, dispatcher))
         observe(emptyVm.state)
         emptyVm.load()
         advanceUntilIdle()
@@ -154,7 +178,7 @@ class ViewModelsTest {
 
         assertEquals(Outcome.Success::class, RegisterPerson(people, dispatcher)("Maria da Silva")::class)
         assertEquals(Outcome.Success::class, AddExpense(expenses, FakeSettings(Currency.USD), dispatcher)("10.00", true, null)::class)
-        val errorVm = SplitViewModel(CalculateSplit(people, expenses, settings, offline, dispatcher))
+        val errorVm = splitVm(CalculateSplit(people, expenses, settings, offline, dispatcher))
         observe(errorVm.state)
         errorVm.load()
         advanceUntilIdle()
@@ -162,7 +186,7 @@ class ViewModelsTest {
 
         val rate = ExchangeRate(5_000_000, "2026-12-17 09:00:00")
         val online = ExchangeRateRepositoryImpl(CountingRateSource { rate }, MemoryRateCache()) { "2026-12-17" }
-        val readyVm = SplitViewModel(CalculateSplit(people, expenses, settings, online, dispatcher))
+        val readyVm = splitVm(CalculateSplit(people, expenses, settings, online, dispatcher))
         observe(readyVm.state)
         readyVm.load()
         advanceUntilIdle()
@@ -190,7 +214,7 @@ class ViewModelsTest {
     @Test
     fun `CA-42 double tap on add stores the expense once`() = runTest(dispatcher) {
         val slowIo = kotlinx.coroutines.test.StandardTestDispatcher(testScheduler)
-        val vm = AddExpenseViewModel(SavedStateHandle(), AddExpense(expenses, settings, slowIo), ListParticipants(people, slowIo), GetCurrency(settings))
+        val vm = AddExpenseViewModel(SavedStateHandle(), AddExpense(expenses, settings, slowIo), ListParticipants(people, slowIo), GetCurrency(settings), ListExpenseLines(expenses, slowIo), UndoExpense(expenses, slowIo))
         val events = observe(vm.events)
         vm.onAmountChanged("15,00")
         vm.onSharedChanged(true)
@@ -298,5 +322,169 @@ class ViewModelsTest {
 
         assertEquals(listOf<RegisterEvent>(RegisterEvent.Deleted("Maria")), events)
         assertEquals(listOf("Pedro"), vm.registered.value)
+    }
+
+    @Test
+    fun `HS-09 a new split empties the split screen`() = runTest(dispatcher) {
+        RegisterPerson(people, dispatcher)("Maria")
+        AddExpense(expenses, settings, dispatcher)("10,00", true, null)
+        val rates = ExchangeRateRepositoryImpl(CountingRateSource { error("no rate needed") }, MemoryRateCache()) { "2026-12-18" }
+        val vm = splitVm(CalculateSplit(people, expenses, settings, rates, dispatcher))
+        observe(vm.state)
+        vm.load()
+        advanceUntilIdle()
+        assertTrue(vm.state.value is SplitState.Ready)
+
+        val events = observe(vm.events)
+
+        vm.startNew()
+        advanceUntilIdle()
+
+        assertEquals(listOf<SplitEvent>(SplitEvent.NewSplitStarted), events)
+    }
+
+    @Test
+    fun `HS-10 the expense list follows adds and undos`() = runTest(dispatcher) {
+        val vm = expenseVm(SavedStateHandle())
+        observe(vm.expenses)
+        val events = observe(vm.events)
+        vm.onAmountChanged("1000")
+        vm.onSharedChanged(true)
+        vm.add()
+        advanceUntilIdle()
+        assertEquals(listOf(1000L), vm.expenses.value.map { it.amountCents })
+
+        vm.undo(vm.expenses.value.single().id)
+        advanceUntilIdle()
+
+        assertEquals(emptyList<Any>(), vm.expenses.value)
+        assertEquals(ExpenseEvent.Undone, events.last())
+    }
+
+    @Test
+    fun `HS-11 history loads, expands a log and resumes`() = runTest(dispatcher) {
+        RegisterPerson(people, dispatcher)("Maria")
+        StartNewSplit(history, dispatcher)()
+        val vm = historyVm()
+        observe(vm.summaries); observe(vm.expandedAudit)
+        val events = observe(vm.events)
+        advanceUntilIdle()
+        assertEquals(1, vm.summaries.value.size)
+        val archived = vm.summaries.value.single { !it.active }
+
+        vm.toggle(archived.id)
+        advanceUntilIdle()
+        assertEquals(archived.id, vm.expandedId.value)
+        assertEquals(AuditAction.PERSON_ADDED, vm.expandedAudit.value.first().action)
+
+        vm.resume(archived.id)
+        advanceUntilIdle()
+        assertEquals(HistoryEvent.Resumed(archived.id), events.last())
+        assertEquals(archived.id, vm.summaries.value.single { it.active }.id)
+    }
+
+    /** Audit reads that answer in the order the test chooses (SDD split-history HS-26). */
+    private class SlowAudit(private val delays: Map<Long, Long>) : SplitHistoryRepository {
+        override suspend fun summaries(): List<SplitSummary> = emptyList()
+        override suspend fun audit(splitId: Long): List<AuditEntry> {
+            kotlinx.coroutines.delay(delays.getValue(splitId))
+            return listOf(AuditEntry("2026-12-18 10:00:00", AuditAction.PERSON_ADDED, "of-$splitId", null, null, null))
+        }
+        override suspend fun startNew(): Outcome<Unit> = Outcome.Success(Unit)
+        override suspend fun resume(splitId: Long): Outcome<Unit> = Outcome.Success(Unit)
+    }
+
+    @Test
+    fun `HS-26 a slow log of a split closed meanwhile never shows under another one`() = runTest(dispatcher) {
+        val repo = SlowAudit(mapOf(1L to 500L, 2L to 10L))
+        val io = kotlinx.coroutines.test.StandardTestDispatcher(testScheduler)
+        val vm = HistoryViewModel(SavedStateHandle(), ListSplitHistory(repo, io), GetSplitAudit(repo, io), ResumeSplit(repo, io))
+        val seen = observe(vm.expandedAudit)
+        advanceUntilIdle()
+
+        vm.toggle(1L)
+        vm.toggle(2L)
+        advanceUntilIdle()
+
+        assertEquals(2L, vm.expandedId.value)
+        assertEquals(listOf("of-2"), vm.expandedAudit.value.map { it.personName })
+        assertTrue("the log of split 1 was never shown", seen.flatten().none { it.personName == "of-1" })
+    }
+
+    @Test
+    fun `IS-06 a double tap on register registers once without an error`() = runTest(dispatcher) {
+        val slowIo = kotlinx.coroutines.test.StandardTestDispatcher(testScheduler)
+        val vm = RegisterPersonViewModel(
+            SavedStateHandle(), RegisterPerson(people, slowIo), SuggestNames(people, slowIo),
+            ListRegisteredNames(people, slowIo), DeletePerson(people, slowIo),
+        )
+        val events = observe(vm.events)
+        vm.onNameChanged("Ana")
+        advanceUntilIdle()
+
+        vm.register()
+        vm.register()
+        advanceUntilIdle()
+
+        assertEquals(listOf<RegisterEvent>(RegisterEvent.Registered("Ana")), events)
+        assertEquals(listOf("Ana"), ListParticipants(people, dispatcher)().map { it.name })
+    }
+
+    /** Records the key every add receives; fails on demand (SDD input-safety IS-09). */
+    private class KeyRecorder(private val real: ExpenseRepository) : ExpenseRepository by real {
+        val keys = mutableListOf<String?>()
+        var fail = false
+        override suspend fun add(amountCents: Long, currency: Currency, shared: Boolean, payerId: Long?, requestId: String?): Outcome<Expense> {
+            keys += requestId
+            return if (fail) Outcome.Failure(AppError.STORAGE_FAILURE) else real.add(amountCents, currency, shared, payerId, requestId)
+        }
+    }
+
+    @Test
+    fun `IS-09 the request key reaches the store, survives recreation, stays on failure and changes after success`() = runTest(dispatcher) {
+        val recorder = KeyRecorder(expenses)
+        val state = SavedStateHandle()
+        fun vm() = AddExpenseViewModel(
+            state, AddExpense(recorder, settings, dispatcher), ListParticipants(people, dispatcher), GetCurrency(settings),
+            ListExpenseLines(expenses, dispatcher), UndoExpense(expenses, dispatcher),
+        )
+        val first = vm()
+        first.onAmountChanged("1000")
+        first.onSharedChanged(true)
+        val key = first.requestId
+        val again = vm()
+        assertEquals("the key survives recreation", key, again.requestId)
+
+        recorder.fail = true
+        again.add()
+        advanceUntilIdle()
+        assertEquals(listOf<String?>(key), recorder.keys)
+        assertEquals("a failure keeps the key for the retry", key, again.requestId)
+
+        recorder.fail = false
+        again.add()
+        advanceUntilIdle()
+        assertEquals(listOf<String?>(key, key), recorder.keys)
+        assertTrue("a success starts a new request", again.requestId != key)
+    }
+
+    @Test
+    fun `IS-14 changing the form after a lost success never reuses the old key`() = runTest(dispatcher) {
+        val state = SavedStateHandle()
+        val vm = expenseVm(state)
+        vm.onAmountChanged("1000")
+        vm.onSharedChanged(true)
+        val stored = vm.requestId
+        // The process died right after this insert, before the new key was saved: the form comes back with the old key.
+        AddExpense(expenses, settings, dispatcher)("10,00", true, null, stored)
+
+        val back = expenseVm(state)
+        assertEquals(stored, back.requestId)
+        back.onAmountChanged("2000")
+        assertTrue("new content, new key", back.requestId != stored)
+        back.add()
+        advanceUntilIdle()
+
+        assertEquals(listOf(1000L, 2000L), ListExpenseLines(expenses, dispatcher)().map { it.amountCents })
     }
 }

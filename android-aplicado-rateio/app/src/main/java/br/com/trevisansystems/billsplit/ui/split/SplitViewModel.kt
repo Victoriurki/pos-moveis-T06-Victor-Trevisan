@@ -7,7 +7,11 @@ import br.com.trevisansystems.billsplit.domain.ExchangeRate
 import br.com.trevisansystems.billsplit.domain.Money
 import br.com.trevisansystems.billsplit.domain.Outcome
 import br.com.trevisansystems.billsplit.domain.usecase.CalculateSplit
+import br.com.trevisansystems.billsplit.domain.usecase.StartNewSplit
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -21,10 +25,21 @@ sealed interface SplitState {
     data class Ready(val rows: List<ShareRow>, val formattedTotal: String, val rate: ExchangeRate?) : SplitState
 }
 
-class SplitViewModel(private val calculateSplit: CalculateSplit) : ViewModel() {
+sealed interface SplitEvent {
+    /** The previous split went to the history: the screen goes back to the menu. */
+    data object NewSplitStarted : SplitEvent
+}
+
+class SplitViewModel(
+    private val calculateSplit: CalculateSplit,
+    private val startNewSplit: StartNewSplit,
+) : ViewModel() {
 
     private val _state = MutableStateFlow<SplitState>(SplitState.Loading)
     val state: StateFlow<SplitState> = _state.asStateFlow()
+
+    private val _events = MutableSharedFlow<SplitEvent>(extraBufferCapacity = 4)
+    val events: SharedFlow<SplitEvent> = _events.asSharedFlow()
 
     fun load() {
         viewModelScope.launch {
@@ -43,6 +58,16 @@ class SplitViewModel(private val calculateSplit: CalculateSplit) : ViewModel() {
                         )
                     }
                 }
+            }
+        }
+    }
+
+    /** Archives the current split (history keeps it) and shows the new, empty one. */
+    fun startNew() {
+        viewModelScope.launch {
+            when (val outcome = startNewSplit()) {
+                is Outcome.Success -> _events.emit(SplitEvent.NewSplitStarted)
+                is Outcome.Failure -> _state.value = SplitState.Error(outcome.error)
             }
         }
     }

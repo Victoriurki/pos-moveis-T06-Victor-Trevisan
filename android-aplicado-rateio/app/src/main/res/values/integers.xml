@@ -4,4 +4,6 @@
     <integer name="motion_shard_ms">420</integer>
     <integer name="motion_shard_stagger_ms">40</integer>
     <integer name="motion_list_stagger_ms">60</integer>
+    <!-- A second tap inside this window is ignored (SDD input-safety). -->
+    <integer name="click_guard_ms">600</integer>
 </resources>

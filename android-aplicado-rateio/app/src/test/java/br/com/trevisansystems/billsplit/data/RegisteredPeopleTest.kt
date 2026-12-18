@@ -41,11 +41,11 @@ class RegisteredPeopleTest {
     @After fun tearDown() = helper.close()
 
     @Test
-    fun `RP-01 lists every allPeople name ordered by the normalized key`() = runTest {
-        listOf("Bruna", "Ágata", "alice").forEach { name ->
-            helper.writableDatabase.execSQL("INSERT INTO allPeople (name, nameKey) VALUES (?, ?)", arrayOf(name, PersonName.key(name)))
-        }
-        val list = ListRegisteredNames(PersonRepositoryImpl(PersonDao(helper)), StandardTestDispatcher(testScheduler))
+    fun `RP-01 lists the split people ordered by the normalized key`() = runTest {
+        // SDD split-history: the list now shows the active split, so the names are registered through the use case.
+        val people = PersonRepositoryImpl(PersonDao(helper))
+        listOf("Bruna", "Ágata", "alice").forEach { RegisterPerson(people, StandardTestDispatcher(testScheduler))(it) }
+        val list = ListRegisteredNames(people, StandardTestDispatcher(testScheduler))
 
         assertEquals(listOf("Ágata", "alice", "Bruna"), list())
     }

@@ -60,3 +60,5 @@ Exemplo de aceite do enunciado: 3 pessoas; jantar 45,00 (compartilhado); bebida 
 - SDD rate-label — 2026-12-17 (IMPLEMENTED, L1)
 - SDD tap-outside-keyboard — 2026-12-17 (IMPLEMENTED, L1)
 - SDD registered-people-list — 2026-12-18 (IMPLEMENTED, L2)
+- SDD split-history — 2026-12-18 (IMPLEMENTED, L3)
+- SDD input-safety — 2026-12-18 (IMPLEMENTED, L2)

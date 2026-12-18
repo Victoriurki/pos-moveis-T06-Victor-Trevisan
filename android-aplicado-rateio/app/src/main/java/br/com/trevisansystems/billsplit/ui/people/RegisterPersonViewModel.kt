@@ -86,17 +86,30 @@ class RegisterPersonViewModel(
         suggestJob = viewModelScope.launch { _suggestions.value = suggestNames(text) }
     }
 
+    /** One registration at a time: a second tap while the first is in flight is ignored (SDD input-safety). */
+    private var submitting = false
+
     fun register() {
+        if (submitting) return
+        submitting = true
         viewModelScope.launch {
-            when (val outcome = registerPerson(name.value)) {
-                is Outcome.Success -> {
-                    state[KEY_NAME] = ""
-                    _suggestions.value = emptyList()
-                    refreshRegistered()
-                    _events.emit(RegisterEvent.Registered(outcome.value.name))
-                }
-                is Outcome.Failure -> _events.emit(RegisterEvent.Error(outcome.error))
+            try {
+                registerNow()
+            } finally {
+                submitting = false
             }
+        }
+    }
+
+    private suspend fun registerNow() {
+        when (val outcome = registerPerson(name.value)) {
+            is Outcome.Success -> {
+                state[KEY_NAME] = ""
+                _suggestions.value = emptyList()
+                refreshRegistered()
+                _events.emit(RegisterEvent.Registered(outcome.value.name))
+            }
+            is Outcome.Failure -> _events.emit(RegisterEvent.Error(outcome.error))
         }
     }
 

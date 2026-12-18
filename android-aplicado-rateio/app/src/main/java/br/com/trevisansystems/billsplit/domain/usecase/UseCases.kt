@@ -1,6 +1,10 @@
 package br.com.trevisansystems.billsplit.domain.usecase
 
 import br.com.trevisansystems.billsplit.domain.AppError
+import br.com.trevisansystems.billsplit.domain.SplitSummary
+import br.com.trevisansystems.billsplit.domain.SplitHistoryRepository
+import br.com.trevisansystems.billsplit.domain.ExpenseLine
+import br.com.trevisansystems.billsplit.domain.AuditEntry
 import br.com.trevisansystems.billsplit.domain.Currency
 import br.com.trevisansystems.billsplit.domain.CurrencyConverter
 import br.com.trevisansystems.billsplit.domain.Expense
@@ -31,7 +35,7 @@ class SuggestNames(private val repo: PersonRepository, private val dispatcher: C
     }
 }
 
-/** Everyone ever registered (allPeople), ordered by the normalized key. */
+/** People of the active split, ordered by the normalized key (SDD split-history). */
 class ListRegisteredNames(private val repo: PersonRepository, private val dispatcher: CoroutineDispatcher) {
     suspend operator fun invoke(): List<String> = withContext(dispatcher) { repo.registeredNames() }
 }
@@ -39,6 +43,33 @@ class ListRegisteredNames(private val repo: PersonRepository, private val dispat
 /** Removes a person from the split and from the history; their own expenses become shared (the total is kept). */
 class DeletePerson(private val repo: PersonRepository, private val dispatcher: CoroutineDispatcher) {
     suspend operator fun invoke(name: String): Outcome<Unit> = withContext(dispatcher) { repo.delete(PersonName.display(name)) }
+}
+
+class ListExpenseLines(private val repo: ExpenseRepository, private val dispatcher: CoroutineDispatcher) {
+    suspend operator fun invoke(): List<ExpenseLine> = withContext(dispatcher) { repo.lines() }
+}
+
+/** Takes an expense out of the active split; the audit log keeps it. */
+class UndoExpense(private val repo: ExpenseRepository, private val dispatcher: CoroutineDispatcher) {
+    suspend operator fun invoke(id: Long): Outcome<Unit> = withContext(dispatcher) { repo.undo(id) }
+}
+
+class ListSplitHistory(private val repo: SplitHistoryRepository, private val dispatcher: CoroutineDispatcher) {
+    suspend operator fun invoke(): List<SplitSummary> = withContext(dispatcher) { repo.summaries() }
+}
+
+class GetSplitAudit(private val repo: SplitHistoryRepository, private val dispatcher: CoroutineDispatcher) {
+    suspend operator fun invoke(splitId: Long): List<AuditEntry> = withContext(dispatcher) { repo.audit(splitId) }
+}
+
+/** Archives the active split (people, expenses and log) and starts an empty one; name suggestions stay. */
+class StartNewSplit(private val repo: SplitHistoryRepository, private val dispatcher: CoroutineDispatcher) {
+    suspend operator fun invoke(): Outcome<Unit> = withContext(dispatcher) { repo.startNew() }
+}
+
+/** Archives the active split and makes [splitId] active again with its people and expenses. */
+class ResumeSplit(private val repo: SplitHistoryRepository, private val dispatcher: CoroutineDispatcher) {
+    suspend operator fun invoke(splitId: Long): Outcome<Unit> = withContext(dispatcher) { repo.resume(splitId) }
 }
 
 class ListParticipants(private val repo: PersonRepository, private val dispatcher: CoroutineDispatcher) {
@@ -51,14 +82,14 @@ class AddExpense(
     private val dispatcher: CoroutineDispatcher,
 ) {
     /** Validates before touching storage: amount in the current currency, then the payer rule. */
-    suspend operator fun invoke(amountText: String, shared: Boolean, payerId: Long?): Outcome<Expense> =
+    suspend operator fun invoke(amountText: String, shared: Boolean, payerId: Long?, requestId: String? = null): Outcome<Expense> =
         withContext(dispatcher) {
             val currency = settings.currency()
             val cents = Money.parse(amountText, currency)
             when {
                 cents == null -> Outcome.Failure(AppError.INVALID_AMOUNT)
                 !shared && payerId == null -> Outcome.Failure(AppError.PAYER_REQUIRED)
-                else -> repo.add(cents, currency, shared, if (shared) null else payerId)
+                else -> repo.add(cents, currency, shared, if (shared) null else payerId, requestId)
             }
         }
 }

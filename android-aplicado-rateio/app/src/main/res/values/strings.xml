@@ -9,7 +9,7 @@
     <string name="menu_add_expense">02 Lançar Despesas</string>
     <string name="menu_split">Ratear Conta</string>
     <string name="menu_split_numbered">03 Ratear Conta</string>
-    <string name="menu_settings">04 Configurações</string>
+    <string name="menu_settings">05 Configurações</string>
     <string name="action_back">Voltar</string>
 
     <string name="register_title">Cadastrar pessoa</string>
@@ -62,4 +62,46 @@
     <string name="error_payer_required">Escolha quem paga, ou marque Despesa Compartilhada.</string>
     <string name="error_rate_unavailable">Sem cotação do dólar. Conecte-se à internet para converter as despesas.</string>
     <string name="error_storage_failure">Não foi possível salvar. Tente de novo.</string>
+    <string name="menu_history">04 Histórico de rateios</string>
+    <string name="confirm_cancel">Cancelar</string>
+    <string name="split_new">Fazer novo rateio</string>
+    <string name="split_new_message">Fazer um novo rateio? Ele começa do zero: sem pessoas e sem despesas. O rateio atual fica guardado em Histórico de rateios, com todas as ações, e pode ser retomado quando você quiser.</string>
+    <string name="split_new_confirm">Começar do zero</string>
+    <string name="expense_list_label">Despesas lançadas:</string>
+    <string name="expense_line_shared">%1$s · compartilhada</string>
+    <string name="expense_line_paid">%1$s · paga por %2$s</string>
+    <string name="expense_undo_action">Desfazer %1$s</string>
+    <string name="expense_undo_message">Desfazer a despesa %1$s? Ela sai do rateio e continua registrada no Histórico de rateios.</string>
+    <string name="expense_undo_confirm">Desfazer</string>
+    <string name="expense_undone">Despesa desfeita.</string>
+    <string name="history_title">Histórico de rateios</string>
+    <string name="history_split_title">Rateio #%1$d</string>
+    <string name="history_active">Atual</string>
+    <string name="history_details">Início %1$s · %2$s · %3$s</string>
+    <string name="history_no_expenses">sem despesas</string>
+    <string name="history_resume">Retomar este rateio</string>
+    <string name="history_resume_message">Retomar o rateio #%1$d? O rateio atual vai para o histórico, com todas as ações, e pode ser retomado depois.</string>
+    <string name="history_resume_confirm">Retomar</string>
+    <string name="history_resumed">Rateio #%1$d retomado.</string>
+    <string name="history_empty_log">Nenhuma ação registrada.</string>
+    <string name="history_date_pattern">dd/MM/yyyy HH:mm</string>
+    <string name="audit_line">%1$s · %2$s</string>
+    <string name="audit_split_started">Rateio iniciado</string>
+    <string name="audit_split_archived">Rateio guardado no histórico</string>
+    <string name="audit_split_resumed">Rateio retomado</string>
+    <string name="audit_person_added">%1$s entrou no rateio</string>
+    <string name="audit_person_removed">%1$s saiu do rateio</string>
+    <string name="audit_expense_shared">Despesa de %1$s, compartilhada</string>
+    <string name="audit_expense_paid">Despesa de %1$s paga por %2$s</string>
+    <string name="audit_undone_shared">Despesa desfeita: %1$s, compartilhada</string>
+    <string name="audit_undone_paid">Despesa desfeita: %1$s paga por %2$s</string>
+    <string name="history_empty">Nenhum rateio no histórico ainda. Um rateio aparece aqui quando tem pessoas ou despesas.</string>
+    <string name="history_expanded">aberto</string>
+    <string name="history_collapsed">fechado</string>
+    <string name="history_toggle_open">mostrar as ações</string>
+    <string name="history_toggle_close">esconder as ações</string>
+    <plurals name="history_people">
+        <item quantity="one">%d pessoa</item>
+        <item quantity="other">%d pessoas</item>
+    </plurals>
 </resources>

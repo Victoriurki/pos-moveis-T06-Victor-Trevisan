@@ -10,4 +10,6 @@
     <color name="branco_campo">#FFFFFF</color>
     <color name="creme_desabilitado">#E2D8C2</color>
     <color name="cinza_quente">#5C554C</color>
+    <!-- Window behind the brutalist dialogs: the panel draws its own border and shadow. -->
+    <color name="transparente">#00000000</color>
 </resources>

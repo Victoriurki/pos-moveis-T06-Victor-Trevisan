@@ -22,6 +22,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import br.com.trevisansystems.billsplit.BillSplitApp
 import br.com.trevisansystems.billsplit.R
 import br.com.trevisansystems.billsplit.di.AppContainer
+import br.com.trevisansystems.billsplit.ui.ClickGuard
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -46,6 +47,19 @@ abstract class MotionActivity : AppCompatActivity() {
      * returning from Home, recents or the lock screen is not navigation and does not animate.
      */
     private var awaitingReturn = false
+
+    /** One tap at a time for every protected control of this screen (SDD input-safety). */
+    private val clickGuard by lazy { ClickGuard(resources.getInteger(R.integer.click_guard_ms).toLong()) }
+
+    /** Click listener that ignores a second tap (on this or any other protected control) inside the window. */
+    protected fun View.onSafeClick(block: () -> Unit) {
+        setOnClickListener { if (clickGuard.accept()) block() }
+    }
+
+    /** Runs [block] only if the screen's guard accepts it: for actions that are not view clicks (keyboard Done). */
+    protected fun guarded(block: () -> Unit) {
+        if (clickGuard.accept()) block()
+    }
 
     /** Collectors of the current rendering; cancelled when the screen is rendered again. */
     private val screenJobs = mutableListOf<Job>()
@@ -163,7 +177,7 @@ abstract class MotionActivity : AppCompatActivity() {
 
     /** Wires the header arrow, if the screen has one, to BACK. */
     private fun bindBackButton() {
-        findViewById<View>(R.id.btnBack)?.setOnClickListener { navigateBack() }
+        findViewById<View>(R.id.btnBack)?.onSafeClick { navigateBack() }
     }
 
     private fun playShards(direction: NavDirection) {

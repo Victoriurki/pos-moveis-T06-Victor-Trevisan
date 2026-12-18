@@ -133,6 +133,19 @@
                     android:id="@+id/tvFeedback"
                     style="@style/BrutalFeedback"
                     android:layout_marginTop="24dp" />
+
+                <TextView
+                    android:id="@+id/tvExpensesLabel"
+                    style="@style/BrutalLabel"
+                    android:layout_marginTop="24dp"
+                    android:text="@string/expense_list_label"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/llExpenses"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
             </LinearLayout>
         </ScrollView>
     </LinearLayout>

@@ -88,6 +88,12 @@
                 android:text="@string/menu_split_numbered" />
 
             <Button
+                android:id="@+id/btnHistory"
+                style="@style/BrutalButton.Secondary"
+                android:layout_marginTop="@dimen/gap"
+                android:text="@string/menu_history" />
+
+            <Button
                 android:id="@+id/btnSettings"
                 style="@style/BrutalButton.Secondary"
                 android:layout_marginTop="@dimen/gap"

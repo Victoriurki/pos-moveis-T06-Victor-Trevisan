@@ -37,6 +37,10 @@
             android:configChanges="locale|layoutDirection"
             android:exported="false" />
         <activity
+            android:name=".ui.history.HistoryActivity"
+            android:configChanges="locale|layoutDirection"
+            android:exported="false" />
+        <activity
             android:name=".ui.settings.SettingsActivity"
             android:configChanges="locale|layoutDirection"
             android:exported="false" />

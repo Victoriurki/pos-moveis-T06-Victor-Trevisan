@@ -100,7 +100,7 @@ class SeamlessLanguageTest {
     @Test
     fun `LC-01 every screen handles locale changes but not rotation`() {
         val screens = listOf(MainActivity::class.java, RegisterPersonActivity::class.java, AddExpenseActivity::class.java,
-            SplitActivity::class.java, SettingsActivity::class.java)
+            SplitActivity::class.java, SettingsActivity::class.java, br.com.trevisansystems.billsplit.ui.history.HistoryActivity::class.java)
         screens.forEach { screen ->
             val flags = app.packageManager.getActivityInfo(ComponentName(app, screen), 0).configChanges
             assertTrue("$screen locale", flags and ActivityInfo.CONFIG_LOCALE != 0)

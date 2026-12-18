@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import br.com.trevisansystems.billsplit.R
+import br.com.trevisansystems.billsplit.ui.ClickGuard
 import br.com.trevisansystems.billsplit.databinding.DialogDeletePersonBinding
 
 /**
@@ -14,20 +15,23 @@ import br.com.trevisansystems.billsplit.databinding.DialogDeletePersonBinding
  */
 class DeletePersonDialog : DialogFragment() {
 
+    /** Both buttons share one guard: a double tap on confirm answers once (SDD input-safety). */
+    private val guard by lazy { ClickGuard(resources.getInteger(R.integer.click_guard_ms).toLong()) }
+
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val name = requireArguments().getString(ARG_NAME).orEmpty()
         val binding = DialogDeletePersonBinding.inflate(layoutInflater)
         binding.tvDeleteMessage.text = getString(R.string.register_delete_message, name)
-        binding.btnDeleteCancel.setOnClickListener { dismiss() }
+        binding.btnDeleteCancel.setOnClickListener { if (guard.accept()) dismiss() }
         binding.btnDeleteConfirm.setOnClickListener {
-            if (isAdded && !isRemoving) {
+            if (guard.accept() && isAdded && !isRemoving) {
                 parentFragmentManager.setFragmentResult(REQUEST, bundleOf(ARG_NAME to name))
                 dismiss()
             }
         }
         return Dialog(requireContext()).apply {
             setContentView(binding.root)
-            window?.setBackgroundDrawableResource(android.R.color.transparent)
+            window?.setBackgroundDrawableResource(R.color.transparente)
         }
     }
 

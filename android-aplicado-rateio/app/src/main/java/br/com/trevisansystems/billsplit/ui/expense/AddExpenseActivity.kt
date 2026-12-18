@@ -4,18 +4,24 @@ import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import br.com.trevisansystems.billsplit.R
 import br.com.trevisansystems.billsplit.databinding.ActivityAddExpenseBinding
+import br.com.trevisansystems.billsplit.databinding.ItemExpenseLineBinding
 import br.com.trevisansystems.billsplit.domain.AppError
 import br.com.trevisansystems.billsplit.domain.Currency
+import br.com.trevisansystems.billsplit.domain.ExpenseLine
+import br.com.trevisansystems.billsplit.domain.Money
 import br.com.trevisansystems.billsplit.domain.Person
+import br.com.trevisansystems.billsplit.ui.ConfirmDialog
 import br.com.trevisansystems.billsplit.ui.messageRes
 import br.com.trevisansystems.billsplit.ui.motion.Motion
 import br.com.trevisansystems.billsplit.ui.motion.MotionActivity
+import br.com.trevisansystems.billsplit.ui.blockPaste
 import br.com.trevisansystems.billsplit.ui.showFeedback
 import kotlinx.coroutines.launch
 
@@ -24,7 +30,10 @@ class AddExpenseActivity : MotionActivity() {
     private val viewModel: AddExpenseViewModel by viewModels {
         viewModelFactory {
             initializer {
-                AddExpenseViewModel(createSavedStateHandle(), container.addExpense(), container.listParticipants(), container.getCurrency())
+                AddExpenseViewModel(
+                    createSavedStateHandle(), container.addExpense(), container.listParticipants(), container.getCurrency(),
+                    container.listExpenseLines(), container.undoExpense(),
+                )
             }
         }
     }
@@ -45,12 +54,16 @@ class AddExpenseActivity : MotionActivity() {
 
             override fun onNothingSelected(parent: AdapterView<*>?) = viewModel.onPayerSelected(null)
         }
+        binding.etAmount.blockPaste()
         binding.etAmount.doAfterTextChanged { editable ->
             val masked = viewModel.onAmountChanged(editable?.toString().orEmpty())
             if (editable?.toString() != masked) showAmount(masked)
         }
         binding.cbShared.setOnCheckedChangeListener { _, checked -> viewModel.onSharedChanged(checked) }
-        binding.btnAdd.setOnClickListener { viewModel.add() }
+        binding.btnAdd.onSafeClick { viewModel.add() }
+        supportFragmentManager.setFragmentResultListener(REQUEST_UNDO, this) { _, result ->
+            viewModel.undo(result.getLong(ConfirmDialog.PAYLOAD))
+        }
 
         observeWhileStarted {
             launch {
@@ -81,10 +94,12 @@ class AddExpenseActivity : MotionActivity() {
                     if (selected >= 0) binding.spPayer.setSelection(selected)
                 }
             }
+            launch { viewModel.expenses.collect { showExpenses(it) } }
             launch {
                 viewModel.events.collect { event ->
                     when (event) {
                         ExpenseEvent.Added -> binding.tvFeedback.showFeedback(getString(R.string.expense_done))
+                        ExpenseEvent.Undone -> binding.tvFeedback.showFeedback(getString(R.string.expense_undone))
                         is ExpenseEvent.Error -> {
                             binding.tvFeedback.showFeedback(getString(event.error.messageRes()))
                             Motion.shake(if (event.error == AppError.PAYER_REQUIRED) binding.spPayer else binding.etAmount)
@@ -99,6 +114,36 @@ class AddExpenseActivity : MotionActivity() {
     private fun showAmount(masked: String) {
         binding.etAmount.setText(masked)
         binding.etAmount.setSelection(masked.length)
+    }
+
+    /** Expenses of the active split, each with an undo control (SDD split-history). */
+    private fun showExpenses(lines: List<ExpenseLine>) {
+        binding.tvExpensesLabel.visibility = if (lines.isEmpty()) View.GONE else View.VISIBLE
+        binding.llExpenses.removeAllViews()
+        lines.forEachIndexed { index, line ->
+            val row = ItemExpenseLineBinding.inflate(layoutInflater, binding.llExpenses, false)
+            val amount = Money.format(line.amountCents, line.currency)
+            val text = if (line.shared) {
+                getString(R.string.expense_line_shared, amount)
+            } else {
+                getString(R.string.expense_line_paid, amount, line.payerName.orEmpty())
+            }
+            row.tvExpense.text = text
+            row.strip.setBackgroundColor(ContextCompat.getColor(this, STRIPES[index % STRIPES.size]))
+            row.btnUndo.contentDescription = getString(R.string.expense_undo_action, text)
+            row.btnUndo.onSafeClick {
+                ConfirmDialog.show(
+                    supportFragmentManager, getString(R.string.expense_undo_message, text),
+                    getString(R.string.expense_undo_confirm), REQUEST_UNDO, line.id,
+                )
+            }
+            binding.llExpenses.addView(row.root)
+        }
+    }
+
+    private companion object {
+        const val REQUEST_UNDO = "undoExpense"
+        val STRIPES = listOf(R.color.ocre_acao, R.color.ardosia, R.color.terracota)
     }
 
     override fun onStart() {

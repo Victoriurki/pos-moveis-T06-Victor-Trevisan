@@ -8,3 +8,4 @@
 ## Troca de idioma sem recriacao (SDD `motion/sdd/IMPLEMENTED_seamless-language.md`)
 - As 5 Activities declaram `configChanges="locale|layoutDirection"`; `MotionActivity.renderScreen()` (abstrato) e chamado no onCreate e de novo quando locales/direcao mudam (onConfigurationChanged ou onStart). Coletores via `observeWhileStarted`, cancelados a cada render. Shards e cascata nao reexecutam no re-render.
 - Toque fora do campo em foco esconde o teclado e libera o foco para `screenRoot` (SDD `motion/sdd/IMPLEMENTED_tap-outside-keyboard.md`).
+- Clique duplo: `ClickGuard` por tela (600 ms) em todos os botoes, setas e dialogos; colar bloqueado em nome e valor; despesas com chave de idempotencia `requestId` (schema v4) (SDD `motion/sdd/IMPLEMENTED_input-safety.md`).

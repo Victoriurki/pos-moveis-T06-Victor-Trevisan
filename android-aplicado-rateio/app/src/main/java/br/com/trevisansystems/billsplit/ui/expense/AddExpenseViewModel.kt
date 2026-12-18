@@ -6,10 +6,13 @@ import androidx.lifecycle.viewModelScope
 import br.com.trevisansystems.billsplit.domain.AmountMask
 import br.com.trevisansystems.billsplit.domain.AppError
 import br.com.trevisansystems.billsplit.domain.Currency
+import br.com.trevisansystems.billsplit.domain.ExpenseLine
 import br.com.trevisansystems.billsplit.domain.Outcome
 import br.com.trevisansystems.billsplit.domain.Person
 import br.com.trevisansystems.billsplit.domain.usecase.AddExpense
 import br.com.trevisansystems.billsplit.domain.usecase.GetCurrency
+import br.com.trevisansystems.billsplit.domain.usecase.ListExpenseLines
+import br.com.trevisansystems.billsplit.domain.usecase.UndoExpense
 import br.com.trevisansystems.billsplit.domain.usecase.ListParticipants
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,9 +24,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 sealed interface ExpenseEvent {
     data object Added : ExpenseEvent
+    data object Undone : ExpenseEvent
     data class Error(val error: AppError) : ExpenseEvent
 }
 
@@ -32,7 +37,21 @@ class AddExpenseViewModel(
     private val addExpense: AddExpense,
     private val listParticipants: ListParticipants,
     private val getCurrency: GetCurrency,
+    private val listExpenseLines: ListExpenseLines,
+    private val undoExpense: UndoExpense,
 ) : ViewModel() {
+
+    private val _expenses = MutableStateFlow<List<ExpenseLine>>(emptyList())
+
+    /** Expenses of the active split, each one can be undone (SDD split-history). */
+    val expenses: StateFlow<List<ExpenseLine>> = _expenses.asStateFlow()
+
+    /**
+     * Idempotency key of the current submission (SDD input-safety): kept across recreation and failures so a
+     * retry reuses it; replaced after a success, when the form starts a new expense.
+     */
+    val requestId: String
+        get() = state.get<String>(KEY_REQUEST) ?: UUID.randomUUID().toString().also { state[KEY_REQUEST] = it }
 
     val amount: StateFlow<String> = state.getStateFlow(KEY_AMOUNT, "")
     val shared: StateFlow<Boolean> = state.getStateFlow(KEY_SHARED, false)
@@ -57,17 +76,28 @@ class AddExpenseViewModel(
 
     /** Stores and returns the masked amount (digits only, currency separators): the field shows exactly this. */
     fun onAmountChanged(text: String): String =
-        AmountMask.apply(text, currency.value).also { state[KEY_AMOUNT] = it }
+        AmountMask.apply(text, currency.value).also { masked -> changeForm(KEY_AMOUNT, amount.value, masked) }
 
-    fun onSharedChanged(value: Boolean) { state[KEY_SHARED] = value }
+    fun onSharedChanged(value: Boolean) = changeForm(KEY_SHARED, shared.value, value)
 
-    fun onPayerSelected(id: Long?) { state[KEY_PAYER] = id ?: NO_PAYER }
+    fun onPayerSelected(id: Long?) = changeForm(KEY_PAYER, payerId.value, id ?: NO_PAYER)
+
+    /**
+     * New content is a new submission: the idempotency key changes with it, so an old key (kept after a
+     * success the process did not live to see) can never be replayed with different data (SDD input-safety C1).
+     */
+    private fun <T> changeForm(key: String, current: T, next: T) {
+        if (current == next) return
+        state[key] = next
+        state[KEY_REQUEST] = UUID.randomUUID().toString()
+    }
 
     fun load() {
         viewModelScope.launch {
             _currency.value = getCurrency()
-            state[KEY_AMOUNT] = AmountMask.apply(amount.value, _currency.value)
+            changeForm(KEY_AMOUNT, amount.value, AmountMask.apply(amount.value, _currency.value))
             _participants.value = listParticipants()
+            _expenses.value = listExpenseLines()
         }
     }
 
@@ -80,9 +110,11 @@ class AddExpenseViewModel(
         viewModelScope.launch {
             try {
                 val payer = payerId.value.takeIf { it != NO_PAYER }
-                when (val outcome = addExpense(amount.value, shared.value, payer)) {
+                when (val outcome = addExpense(amount.value, shared.value, payer, requestId)) {
                     is Outcome.Success -> {
                         state[KEY_AMOUNT] = ""
+                        state[KEY_REQUEST] = UUID.randomUUID().toString()
+                        _expenses.value = listExpenseLines()
                         _events.emit(ExpenseEvent.Added)
                     }
                     is Outcome.Failure -> _events.emit(ExpenseEvent.Error(outcome.error))
@@ -93,8 +125,30 @@ class AddExpenseViewModel(
         }
     }
 
+    /** A second undo while one is in flight is ignored. */
+    private var undoing = false
+
+    fun undo(id: Long) {
+        if (undoing) return
+        undoing = true
+        viewModelScope.launch {
+            try {
+                when (val outcome = undoExpense(id)) {
+                    is Outcome.Success -> {
+                        _expenses.value = listExpenseLines()
+                        _events.emit(ExpenseEvent.Undone)
+                    }
+                    is Outcome.Failure -> _events.emit(ExpenseEvent.Error(outcome.error))
+                }
+            } finally {
+                undoing = false
+            }
+        }
+    }
+
     private companion object {
         const val KEY_AMOUNT = "amount"
+        const val KEY_REQUEST = "requestId"
         const val KEY_SHARED = "shared"
         const val KEY_PAYER = "payerId"
         const val NO_PAYER = -1L

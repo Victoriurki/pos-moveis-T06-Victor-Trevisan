@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import br.com.trevisansystems.billsplit.databinding.ActivityMainBinding
 import br.com.trevisansystems.billsplit.ui.expense.AddExpenseActivity
+import br.com.trevisansystems.billsplit.ui.history.HistoryActivity
 import br.com.trevisansystems.billsplit.ui.motion.MotionActivity
 import br.com.trevisansystems.billsplit.ui.people.RegisterPersonActivity
 import br.com.trevisansystems.billsplit.ui.settings.SettingsActivity
@@ -29,10 +30,11 @@ class MainActivity : MotionActivity() {
     override fun renderScreen() {
         val binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.btnRegisterPeople.setOnClickListener { navigateForward(RegisterPersonActivity::class.java) }
-        binding.btnAddExpense.setOnClickListener { navigateForward(AddExpenseActivity::class.java) }
-        binding.btnSplit.setOnClickListener { navigateForward(SplitActivity::class.java) }
-        binding.btnSettings.setOnClickListener { navigateForward(SettingsActivity::class.java) }
+        binding.btnRegisterPeople.onSafeClick { navigateForward(RegisterPersonActivity::class.java) }
+        binding.btnAddExpense.onSafeClick { navigateForward(AddExpenseActivity::class.java) }
+        binding.btnSplit.onSafeClick { navigateForward(SplitActivity::class.java) }
+        binding.btnHistory.onSafeClick { navigateForward(HistoryActivity::class.java) }
+        binding.btnSettings.onSafeClick { navigateForward(SettingsActivity::class.java) }
     }
 
     /** User-facing text is Portuguese by default, even on a device set to English, until the user picks a language. */

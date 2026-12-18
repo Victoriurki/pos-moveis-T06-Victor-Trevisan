@@ -41,7 +41,8 @@ class RegisteredPeopleScreenTest {
         app.container.io = Dispatchers.Unconfined
     }
 
-    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+    /** Runs pending work and lets a user-like pause pass, so the next tap is outside the click guard (SDD input-safety). */
+    private fun idle() = shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(700))
 
     private fun register(vararg names: String) = runBlocking { names.forEach { app.container.registerPerson()(it) } }
 

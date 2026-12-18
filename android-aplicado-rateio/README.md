@@ -2,15 +2,15 @@
 
 **Autor: Victor Trevisan** — Avaliação da disciplina **Android Aplicado — Ciclo de Vida, SQLite e Listas** (pós UTFPR — Campus Pato Branco). Aplicativo de divisão de contas de mesa em **Kotlin nativo com Views (XML)**, persistência em **SQLite (`SQLiteOpenHelper`)** e arquitetura **Clean leve + MVVM**.
 
-| Menu | Lançar despesa | Pessoas cadastradas |
-|---|---|---|
-| ![Menu](docs/screenshots/01-menu.png) | ![Lançar despesa](docs/screenshots/02-lancar-despesa.png) | ![Pessoas cadastradas](docs/screenshots/03-pessoas-cadastradas.png) |
+| Menu | Lançar despesa | Pessoas cadastradas | Ratear conta | Histórico de rateios |
+|---|---|---|---|---|
+| ![Menu](docs/screenshots/01-menu.png) | ![Lançar despesa](docs/screenshots/02-lancar-despesa.png) | ![Pessoas cadastradas](docs/screenshots/03-pessoas-cadastradas.png) | ![Ratear conta](docs/screenshots/05-ratear.png) | ![Histórico de rateios](docs/screenshots/04-historico.png) |
 
 ## 1. Enunciado × implementação
 
 | Questão | Pedido | Onde está |
 |---|---|---|
-| 1 | Menu principal com Cadastrar Pessoas, Lançar Despesas e Ratear Conta | `ui/menu/MainActivity` (mais um quarto botão, Configurações) |
+| 1 | Menu principal com Cadastrar Pessoas, Lançar Despesas e Ratear Conta | `ui/menu/MainActivity` (mais Histórico de rateios e Configurações) |
 | 2 | Cadastro com `EditText`/`AutoCompleteTextView` que sugere nomes da tabela de todas as pessoas e grava na tabela de quem participa do rateio | `ui/people/RegisterPersonActivity` (`AutoCompleteTextView`, threshold 1); tabelas `allPeople` e `peopleToSplit` |
 | 3 | Valor, CheckBox "Despesa Compartilhada" que desabilita o Spinner "Quem Paga", botão "Adicionar Despesa", tabela de despesas | `ui/expense/AddExpenseActivity`; tabela `expenses` |
 | 4 | Lista com nome e valor a pagar de cada pessoa | `ui/split/SplitActivity` (`RecyclerView`) |
@@ -26,6 +26,14 @@ Os nomes de tabela do enunciado foram traduzidos para inglês, como todo identif
 - **Campo de valor com máscara de centavos**: aceita só dígitos, usa os separadores da moeda e não aceita zero à esquerda.
 - **Nomes iguais ignorando acento, cedilha, caixa e espaços**: "José Pereira" e "jose  pereira" são a mesma pessoa, tanto no cadastro quanto na busca.
 - **Lista de pessoas cadastradas** com exclusão confirmada. As despesas que só a pessoa excluída pagou passam a ser compartilhadas, e **o total da mesa não muda**.
+- **Desfazer despesa**: Lançar Despesas lista as despesas do rateio atual, cada uma com desfazer (com confirmação). A despesa desfeita sai do cálculo e fica registrada no histórico.
+- **Fazer novo rateio** (Ratear Conta): uma confirmação explica o que acontece; o rateio atual vai para o histórico com todas as ações e o app volta ao menu com um rateio vazio. As sugestões de nome continuam.
+- **Histórico de rateios** (menu): rateios do mais novo ao mais antigo, com o atual marcado, data de início, pessoas e total por moeda. Tocar mostra o log de ações (pessoa entrou ou saiu, despesa lançada ou desfeita, rateio iniciado, arquivado ou retomado), e "Retomar este rateio" reabre o rateio. Um rateio sem pessoas e sem despesas nunca entra no histórico.
+- **Proteções de entrada**:
+  - toque duplo ignorado: depois de um toque aceito, os outros botões, setas e confirmações da mesma tela ficam bloqueados por 600 ms;
+  - colar bloqueado nos campos de nome e valor (menu de colar e arrastar e soltar);
+  - cada envio de despesa leva uma **chave de idempotência**, e reenviar a mesma chave não grava duas vezes.
+  - Limite conhecido: a sugestão da área de transferência mostrada pelo teclado chega como digitação e não é bloqueada; no valor, a máscara descarta o que não for dígito.
 - **Visual cubista/brutalista**: paleta própria, bordas de 4dp, sem cantos arredondados e com transições que respeitam a direção (ida ou volta).
 - Tocar fora do campo fecha o teclado.
 
@@ -72,9 +80,17 @@ br.com.trevisansystems.billsplit
 
 - **`allPeople`**: `_id`, `name`, `nameKey`. Histórico de nomes; alimenta as sugestões e a lista de cadastradas.
 - **`peopleToSplit`**: `_id`, `name`, `nameKey`. Quem participa do rateio.
-- **`expenses`**: `_id`, `amountCents`, `currency`, `shared`, `payerId`. Uma constraint `CHECK` garante que despesa compartilhada não tem pagador e despesa individual tem.
+- **`expenses`**: `_id`, `amountCents`, `currency`, `shared`, `payerId`, `requestId`. Uma constraint `CHECK` garante que despesa compartilhada não tem pagador e despesa individual tem. `requestId` é a chave de idempotência, com índice `UNIQUE`.
+- **`splits`**: os rateios, com um único ativo (índice único parcial). **`splitPeople`** e **`splitExpenses`** guardam a foto de cada rateio arquivado, com o pagador identificado por `nameKey`. **`auditLog`** registra cada ação na mesma transação dela.
 
-A versão 2 do schema acrescentou `nameKey` (nome sem acento, em minúsculas) com índice `UNIQUE`. A migração v1→v2 funde duplicatas e reaponta as despesas. Um banco novo é criado pelo mesmo caminho da migração, então os dois têm schema idêntico, e há teste que compara os dois.
+`allPeople`, `peopleToSplit` e `expenses` continuam sendo o rateio **atual**, como no enunciado.
+
+Versões do schema:
+- **v2**: acrescentou `nameKey` (nome sem acento, em minúsculas) com índice `UNIQUE`; a migração funde duplicatas e reaponta as despesas.
+- **v3**: criou o histórico.
+- **v4**: criou a chave de idempotência.
+
+Um banco novo é criado pelo mesmo caminho das migrações, então os dois têm schema idêntico, e há teste que compara os dois.
 
 ## 7. Ciclo de vida
 
@@ -87,10 +103,10 @@ A versão 2 do schema acrescentou `nameKey` (nome sem acento, em minúsculas) co
 ```bash
 cd android-aplicado-rateio
 ./gradlew testDebugUnitTest lintDebug
-# resultado esperado: 100/100 testes verdes e lint sem erros
+# resultado esperado: 141/141 testes verdes e lint sem erros
 ```
 
-Os testes cobrem domínio (centavos, rateio, conversão, máscara, nomes), banco (migração, unicidade, exclusão com rollback), ViewModels (estado, eventos, rotação) e telas via Robolectric (navegação, troca de idioma no lugar, teclado, lista e exclusão).
+Os testes cobrem domínio (centavos, rateio, conversão, máscara, nomes), banco (migrações, unicidade, exclusão com rollback, histórico, arquivar e retomar, auditoria atômica, idempotência), ViewModels (estado, eventos, rotação, ordem de respostas assíncronas) e telas via Robolectric (navegação, troca de idioma no lugar, teclado, lista e exclusão, histórico, toque duplo e colar). Proteções críticas foram validadas também por sabotagem: removida a transação ou a chave, os testes correspondentes falham.
 
 ## 9. Engenharia (SEA)
 

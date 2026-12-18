@@ -9,8 +9,10 @@ interface PersonRepository {
 }
 
 interface ExpenseRepository {
-    suspend fun add(amountCents: Long, currency: Currency, shared: Boolean, payerId: Long?): Outcome<Expense>
+    suspend fun add(amountCents: Long, currency: Currency, shared: Boolean, payerId: Long?, requestId: String? = null): Outcome<Expense>
     suspend fun all(): List<Expense>
+    suspend fun lines(): List<ExpenseLine>
+    suspend fun undo(id: Long): Outcome<Unit>
 }
 
 interface SettingsRepository {

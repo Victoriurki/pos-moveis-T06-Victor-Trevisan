@@ -8,7 +8,7 @@
     <string name="menu_add_expense">02 Add Expenses</string>
     <string name="menu_split">Split the Bill</string>
     <string name="menu_split_numbered">03 Split the Bill</string>
-    <string name="menu_settings">04 Settings</string>
+    <string name="menu_settings">05 Settings</string>
     <string name="action_back">Back</string>
 
     <string name="register_title">Register person</string>
@@ -61,4 +61,46 @@
     <string name="error_payer_required">Choose who pays, or check Shared Expense.</string>
     <string name="error_rate_unavailable">No dollar rate. Connect to the internet to convert expenses.</string>
     <string name="error_storage_failure">Could not save. Try again.</string>
+    <string name="menu_history">04 Split History</string>
+    <string name="confirm_cancel">Cancel</string>
+    <string name="split_new">Start a new split</string>
+    <string name="split_new_message">Start a new split? It starts from scratch: no people and no expenses. The current split is kept in Split History, with every action, and can be resumed whenever you want.</string>
+    <string name="split_new_confirm">Start from scratch</string>
+    <string name="expense_list_label">Expenses added:</string>
+    <string name="expense_line_shared">%1$s · shared</string>
+    <string name="expense_line_paid">%1$s · paid by %2$s</string>
+    <string name="expense_undo_action">Undo %1$s</string>
+    <string name="expense_undo_message">Undo the expense %1$s? It leaves the split and stays recorded in Split History.</string>
+    <string name="expense_undo_confirm">Undo</string>
+    <string name="expense_undone">Expense undone.</string>
+    <string name="history_title">Split history</string>
+    <string name="history_split_title">Split #%1$d</string>
+    <string name="history_active">Current</string>
+    <string name="history_details">Started %1$s · %2$s · %3$s</string>
+    <string name="history_no_expenses">no expenses</string>
+    <string name="history_resume">Resume this split</string>
+    <string name="history_resume_message">Resume split #%1$d? The current split goes to the history, with every action, and can be resumed later.</string>
+    <string name="history_resume_confirm">Resume</string>
+    <string name="history_resumed">Split #%1$d resumed.</string>
+    <string name="history_empty_log">No actions recorded.</string>
+    <string name="history_date_pattern">MMM d, yyyy h:mm a</string>
+    <string name="audit_line">%1$s · %2$s</string>
+    <string name="audit_split_started">Split started</string>
+    <string name="audit_split_archived">Split kept in the history</string>
+    <string name="audit_split_resumed">Split resumed</string>
+    <string name="audit_person_added">%1$s joined the split</string>
+    <string name="audit_person_removed">%1$s left the split</string>
+    <string name="audit_expense_shared">Expense of %1$s, shared</string>
+    <string name="audit_expense_paid">Expense of %1$s paid by %2$s</string>
+    <string name="audit_undone_shared">Expense undone: %1$s, shared</string>
+    <string name="audit_undone_paid">Expense undone: %1$s paid by %2$s</string>
+    <string name="history_empty">No splits in the history yet. A split shows up here once it has people or expenses.</string>
+    <string name="history_expanded">expanded</string>
+    <string name="history_collapsed">collapsed</string>
+    <string name="history_toggle_open">show the actions</string>
+    <string name="history_toggle_close">hide the actions</string>
+    <plurals name="history_people">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
 </resources>

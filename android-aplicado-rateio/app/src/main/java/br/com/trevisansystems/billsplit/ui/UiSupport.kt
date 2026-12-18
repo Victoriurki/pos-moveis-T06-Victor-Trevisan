@@ -1,5 +1,7 @@
 package br.com.trevisansystems.billsplit.ui
 
+import androidx.core.view.ContentInfoCompat
+import androidx.core.view.ViewCompat
 import android.content.Context
 import android.view.View
 import android.widget.ArrayAdapter
@@ -19,6 +21,20 @@ fun AppError.messageRes(): Int = when (this) {
     AppError.RATE_UNAVAILABLE -> R.string.error_rate_unavailable
     AppError.STORAGE_FAILURE -> R.string.error_storage_failure
 }
+
+/**
+ * Pasting is blocked (SDD input-safety): content from the clipboard or from drag and drop is dropped, text
+ * or not (a copied image or link would otherwise land as text). Typing, autofill and the keyboard's own
+ * input still go through; the keyboard's clipboard chip arrives as typing and is not blocked.
+ */
+fun TextView.blockPaste() {
+    ViewCompat.setOnReceiveContentListener(this, PASTE_MIME_TYPES) { _, payload ->
+        val source = payload.source
+        if (source == ContentInfoCompat.SOURCE_CLIPBOARD || source == ContentInfoCompat.SOURCE_DRAG_AND_DROP) null else payload
+    }
+}
+
+private val PASTE_MIME_TYPES = arrayOf("text/*", "image/*", "video/*", "audio/*", "application/*")
 
 /** Brutalist feedback strip: drops in with a hard offset instead of a fade. */
 fun TextView.showFeedback(message: CharSequence) {

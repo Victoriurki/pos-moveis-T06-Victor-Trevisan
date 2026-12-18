@@ -15,6 +15,7 @@ import br.com.trevisansystems.billsplit.ui.PassThroughAdapter
 import br.com.trevisansystems.billsplit.ui.messageRes
 import br.com.trevisansystems.billsplit.ui.motion.Motion
 import br.com.trevisansystems.billsplit.ui.motion.MotionActivity
+import br.com.trevisansystems.billsplit.ui.blockPaste
 import br.com.trevisansystems.billsplit.ui.showFeedback
 import kotlinx.coroutines.launch
 
@@ -35,12 +36,13 @@ class RegisterPersonActivity : MotionActivity() {
 
         val suggestions = PassThroughAdapter(this)
         binding.etName.setAdapter(suggestions)
+        binding.etName.blockPaste()
         binding.etName.doAfterTextChanged { viewModel.onNameChanged(it?.toString().orEmpty()) }
         binding.etName.setOnEditorActionListener { _, action, _ ->
-            (action == EditorInfo.IME_ACTION_DONE).also { if (it) viewModel.register() }
+            (action == EditorInfo.IME_ACTION_DONE).also { if (it) guarded { viewModel.register() } }
         }
-        binding.btnRegister.setOnClickListener { viewModel.register() }
-        binding.btnShowRegistered.setOnClickListener { viewModel.toggleList() }
+        binding.btnRegister.onSafeClick { viewModel.register() }
+        binding.btnShowRegistered.onSafeClick { viewModel.toggleList() }
         supportFragmentManager.setFragmentResultListener(DeletePersonDialog.REQUEST, this) { _, result ->
             viewModel.delete(result.getString(DeletePersonDialog.ARG_NAME).orEmpty())
         }
@@ -96,7 +98,7 @@ class RegisterPersonActivity : MotionActivity() {
             row.tvName.text = name
             row.strip.setBackgroundColor(ContextCompat.getColor(this, STRIPES[index % STRIPES.size]))
             row.btnDelete.contentDescription = getString(R.string.register_delete_action, name)
-            row.btnDelete.setOnClickListener { confirmDelete(name) }
+            row.btnDelete.onSafeClick { confirmDelete(name) }
             binding.llRegistered.addView(row.root)
         }
     }

@@ -23,3 +23,6 @@ CREATE TABLE expenses (_id INTEGER PRIMARY KEY AUTOINCREMENT, amountCents INTEGE
 - `PersonName.key`: display sem acentos/cedilha (NFD sem `\p{Mn}`) em minusculas `Locale.ROOT` — o que e comparado e buscado
 - "José Pereira", "Jose Pereira", "JOSÉ  PEREIRA" sao a mesma pessoa; a primeira grafia cadastrada e a que fica
 - Migracao v1 -> v2 funde grafias equivalentes: mantem o menor `_id`, reaponta `expenses.payerId` e apaga as duplicatas
+
+## Schema v3 (SDD `history/sdd/IMPLEMENTED_split-history.md`)
+- So cria tabelas: `splits`, `splitPeople`, `splitExpenses`, `auditLog`; dados da v2 viram o rateio #1. `onCreate` = v1 + v2 + v3 (caminho unico).

@@ -14,6 +14,7 @@ import br.com.trevisansystems.billsplit.R
 import br.com.trevisansystems.billsplit.databinding.ActivitySplitBinding
 import br.com.trevisansystems.billsplit.databinding.ItemShareRowBinding
 import br.com.trevisansystems.billsplit.domain.RateText
+import br.com.trevisansystems.billsplit.ui.ConfirmDialog
 import br.com.trevisansystems.billsplit.ui.messageRes
 import br.com.trevisansystems.billsplit.ui.motion.Motion
 import br.com.trevisansystems.billsplit.ui.motion.MotionActivity
@@ -21,7 +22,7 @@ import br.com.trevisansystems.billsplit.ui.motion.MotionActivity
 class SplitActivity : MotionActivity() {
 
     private val viewModel: SplitViewModel by viewModels {
-        viewModelFactory { initializer { SplitViewModel(container.calculateSplit()) } }
+        viewModelFactory { initializer { SplitViewModel(container.calculateSplit(), container.startNewSplit()) } }
     }
 
     /** The Ready already animated: a re-render shows it again without replaying the cascade. */
@@ -31,10 +32,18 @@ class SplitActivity : MotionActivity() {
         val binding = ActivitySplitBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.btnNewSplit.onSafeClick {
+            ConfirmDialog.show(supportFragmentManager, getString(R.string.split_new_message), getString(R.string.split_new_confirm), REQUEST_NEW_SPLIT)
+        }
+        supportFragmentManager.setFragmentResultListener(REQUEST_NEW_SPLIT, this) { _, _ -> viewModel.startNew() }
+
         val adapter = ShareAdapter()
         binding.rvShares.layoutManager = LinearLayoutManager(this)
         binding.rvShares.adapter = adapter
 
+        observeWhileStarted {
+            viewModel.events.collect { if (it == SplitEvent.NewSplitStarted) navigateBack() }
+        }
         observeWhileStarted {
             viewModel.state.collect { state ->
                 binding.panelTotal.visibility = if (state is SplitState.Ready) View.VISIBLE else View.GONE
@@ -62,6 +71,10 @@ class SplitActivity : MotionActivity() {
                 }
             }
         }
+    }
+
+    private companion object {
+        const val REQUEST_NEW_SPLIT = "newSplit"
     }
 
     override fun onStart() {
